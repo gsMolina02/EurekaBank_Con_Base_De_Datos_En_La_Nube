@@ -1,0 +1,21 @@
+services:
+  mysql:
+    image: mysql:8.0
+    container_name: eurekabank-mysql
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: root_eureka_2026
+      MYSQL_DATABASE: eurekabank_db
+      MYSQL_USER: admin_eureka
+      MYSQL_PASSWORD: EurekaBank2026!
+    ports:
+      - "3306:3306"
+    volumes:
+      - eurekabank_mysql_data:/var/lib/mysql
+      - ./sql/eurekabank_schema.sql:/docker-entrypoint-initdb.d/01_schema.sql:ro
+    command:
+      - --character-set-server=utf8mb4
+      - --collation-server=utf8mb4_unicode_ci
+
+volumes:
+  eurekabank_mysql_data:

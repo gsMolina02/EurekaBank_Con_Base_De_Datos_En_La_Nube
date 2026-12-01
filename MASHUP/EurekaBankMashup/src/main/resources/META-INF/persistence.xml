@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<persistence xmlns="https://jakarta.ee/xml/ns/persistence"
+             xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+             xsi:schemaLocation="
+             https://jakarta.ee/xml/ns/persistence
+             https://jakarta.ee/xml/ns/persistence/persistence_3_1.xsd"
+             version="3.1">
+
+    <persistence-unit name="EurekaBankPU" transaction-type="RESOURCE_LOCAL">
+        <provider>org.hibernate.jpa.HibernatePersistenceProvider</provider>
+
+        <!-- Parte 1: Core Bancario -->
+        <class>com.eurekabank.model.Cliente</class>
+        <class>com.eurekabank.model.Usuario</class>
+        <class>com.eurekabank.model.Cuenta</class>
+        <class>com.eurekabank.model.Movimiento</class>
+
+        <!-- Parte 2: Pagos QR -->
+        <class>com.eurekabank.model.Establecimiento</class>
+        <class>com.eurekabank.model.CodigoQR</class>
+        <class>com.eurekabank.model.Pago</class>
+
+        <!-- Parte 3: Localizador de Agencias -->
+        <class>com.eurekabank.model.Agencia</class>
+
+        <exclude-unlisted-classes>true</exclude-unlisted-classes>
+
+        <properties>
+            <property name="jakarta.persistence.jdbc.driver" value="com.mysql.cj.jdbc.Driver"/>
+            <property name="jakarta.persistence.jdbc.url"
+                      value="jdbc:mysql://localhost:3306/eurekabank_db?useSSL=false&amp;allowPublicKeyRetrieval=true&amp;serverTimezone=UTC"/>
+            <property name="jakarta.persistence.jdbc.user" value="admin_eureka"/>
+            <property name="jakarta.persistence.jdbc.password" value="EurekaBank2026!"/>
+
+            <property name="hibernate.dialect" value="org.hibernate.dialect.MySQLDialect"/>
+            <property name="hibernate.hbm2ddl.auto" value="none"/>
+            <property name="hibernate.show_sql" value="true"/>
+            <property name="hibernate.format_sql" value="true"/>
+            <property name="hibernate.enhancer.enableDirtyTracking" value="false"/>
+            <property name="hibernate.enhancer.enableLazyInitialization" value="false"/>
+            <property name="hibernate.enhancer.enableAssociationManagement" value="false"/>
+            <property name="hibernate.ejb.use_class_enhancer" value="false"/>
+        </properties>
+    </persistence-unit>
+</persistence>
