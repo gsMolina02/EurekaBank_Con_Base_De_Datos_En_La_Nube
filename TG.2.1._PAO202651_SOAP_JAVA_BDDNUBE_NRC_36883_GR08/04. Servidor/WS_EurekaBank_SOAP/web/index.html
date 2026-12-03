@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>EurekaBank SOAP Java - Grupo 08</title>
+    <style>
+        body { font-family: Segoe UI, Arial, sans-serif; background: #f4f6fb; color: #1f2d3d; margin: 40px; }
+        .card { background: #fff; border-radius: 10px; padding: 28px 34px; max-width: 760px; box-shadow: 0 2px 10px rgba(0,0,0,.08); }
+        h1 { color: #0b3d91; margin-top: 0; }
+        code, a { color: #0b3d91; }
+        li { margin: 6px 0; }
+    </style>
+</head>
+<body>
+<div class="card">
+    <h1>EurekaBank - Servicio Web SOAP (JAX-WS)</h1>
+    <p>Arquitectura de Software - NRC 36883 - Grupo 08 (Gustavo Molina, Daniela Tituaña)</p>
+    <p>WSDL: <a href="WSEurekaBank?wsdl">/WS_EurekaBank_SOAP/WSEurekaBank?wsdl</a></p>
+    <p>Operaciones:</p>
+    <ul>
+        <li><code>validarIngreso(usuario, clave)</code></li>
+        <li><code>listarCuentas()</code></li>
+        <li><code>obtenerCuenta(cuenta)</code></li>
+        <li><code>leerMovimientos(cuenta)</code></li>
+        <li><code>registrarDeposito(cuenta, importe, codEmp)</code> - tipo 003</li>
+        <li><code>registrarRetiro(cuenta, importe, codEmp)</code> - tipo 004</li>
+        <li><code>registrarTransferencia(cuentaOrigen, cuentaDestino, importe, codEmp)</code> - tipos 009 / 008</li>
+    </ul>
+    <p>Base de datos: MySQL <code>eurekabank</code> en AWS RDS.</p>
+</div>
+</body>
+</html>

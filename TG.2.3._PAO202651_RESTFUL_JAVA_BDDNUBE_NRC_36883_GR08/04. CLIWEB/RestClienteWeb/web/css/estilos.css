@@ -1,0 +1,54 @@
+/* Estilos del MASHUP EurekaBank (conversión, pagos QR, historial y administración). GR08 */
+* { box-sizing: border-box; }
+body { margin: 0; font-family: 'Segoe UI', system-ui, Arial, sans-serif; background: #F1F5F9; color: #0F172A; }
+.barra { background: #0F172A; color: #fff; padding: 12px 28px; display: flex; align-items: center;
+         justify-content: space-between; }
+.marca { display: flex; align-items: center; gap: 12px; color: #fff; text-decoration: none; }
+.marca img { width: 42px; height: 42px; object-fit: contain; }
+.marca span { display: flex; flex-direction: column; line-height: 1.2; }
+.marca small { color: #38BDF8; font-size: 11px; font-weight: 700; text-transform: uppercase; }
+.usuario { font-size: 13px; }
+.etiqueta { background: #F59E0B; color: #0F172A; font-size: 10px; font-weight: 800; padding: 2px 7px;
+            border-radius: 10px; margin-left: 6px; }
+.menu { background: #fff; padding: 10px 28px; display: flex; flex-wrap: wrap; gap: 6px;
+        box-shadow: 0 1px 3px rgba(0,0,0,.08); }
+.menu a { text-decoration: none; color: #0E7490; font-weight: 600; font-size: 14px; padding: 8px 14px;
+          border-radius: 8px; }
+.menu a:hover { background: #ECFEFF; }
+.menu a.activo { background: #0E7490; color: #fff; }
+.menu a.salir { margin-left: auto; color: #DC2626; }
+main { max-width: 1050px; margin: 26px auto; padding: 0 18px; }
+h1 { font-size: 24px; margin: 0 0 6px; }
+.sub { color: #64748B; margin: 0 0 20px; }
+.card { background: #fff; padding: 24px; border-radius: 12px; box-shadow: 0 2px 8px rgba(15,23,42,.08);
+        margin-bottom: 20px; }
+.card h2 { margin-top: 0; font-size: 18px; color: #094F62; }
+.rejilla { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 20px; }
+label { display: block; font-weight: 600; font-size: 14px; margin-top: 12px; }
+input, select { width: 100%; padding: 11px; margin: 6px 0 4px; border: 1px solid #CBD5E1; border-radius: 8px;
+                font-size: 15px; background: #fff; }
+button, .boton { display: inline-block; background: #0E7490; color: #fff; padding: 11px 20px; border: none;
+                 border-radius: 8px; cursor: pointer; font-size: 15px; font-weight: 600; text-decoration: none;
+                 margin-top: 14px; }
+button:hover, .boton:hover { background: #094F62; }
+.boton.gris { background: #64748B; }
+button.peligro { background: #DC2626; padding: 6px 12px; font-size: 13px; margin: 0; }
+button.chico { padding: 6px 12px; font-size: 13px; margin: 0; }
+table { width: 100%; border-collapse: collapse; background: #fff; font-size: 14px; }
+th, td { border-bottom: 1px solid #E2E8F0; padding: 10px; text-align: left; vertical-align: middle; }
+th { background: #0F172A; color: #fff; font-weight: 600; }
+td.num { text-align: right; font-variant-numeric: tabular-nums; }
+.alerta { padding: 12px 16px; border-radius: 8px; margin-bottom: 16px; font-weight: 600; }
+.alerta.error { background: #FEE2E2; color: #991B1B; }
+.alerta.aviso { background: #FEF3C7; color: #92400E; }
+.alerta.ok { background: #DCFCE7; color: #166534; }
+.dato { display: flex; justify-content: space-between; padding: 9px 0; border-bottom: 1px dashed #E2E8F0; }
+.dato span { color: #64748B; }
+.monto { font-size: 30px; font-weight: 800; color: #0E7490; margin: 6px 0; }
+.estado { font-size: 12px; font-weight: 700; padding: 3px 9px; border-radius: 10px; background: #DCFCE7;
+          color: #166534; }
+.estado.ANULADO, .estado.INACTIVO { background: #FEE2E2; color: #991B1B; }
+.comprobante { max-width: 520px; margin: 0 auto; }
+.nota { color: #64748B; font-size: 13px; }
+code { background: #F1F5F9; padding: 2px 6px; border-radius: 5px; font-size: 12px; word-break: break-all; }
+@media print { .barra, .menu, .no-imprimir { display: none; } body { background: #fff; } .card { box-shadow: none; } }

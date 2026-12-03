@@ -9,4 +9,14 @@
     <welcome-file-list>
         <welcome-file>Login.jsp</welcome-file>
     </welcome-file-list>
+    <jsp-config>
+        <jsp-property-group>
+            <url-pattern>*.jspf</url-pattern>
+            <page-encoding>UTF-8</page-encoding>
+        </jsp-property-group>
+    </jsp-config>
+    <error-page>
+        <error-code>500</error-code>
+        <location>/WEB-INF/views/error-interno.jsp</location>
+    </error-page>
 </web-app>

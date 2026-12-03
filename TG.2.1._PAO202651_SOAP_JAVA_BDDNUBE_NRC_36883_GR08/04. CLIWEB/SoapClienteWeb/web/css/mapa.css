@@ -1,0 +1,22 @@
+/* Localizador de agencias EurekaBank (Leaflet + OpenStreetMap + OSRM). GR08 */
+.mapa-contenedor { display: grid; grid-template-columns: 340px 1fr; gap: 15px; padding: 15px; }
+.panel { background: white; padding: 20px; border-radius: 12px; box-shadow: 0 2px 8px rgba(15,23,42,.08);
+         max-height: calc(100vh - 150px); overflow-y: auto; }
+.panel h3 { margin-top: 6px; color: #094F62; }
+.panel button { width: 100%; padding: 12px; margin: 8px 0; }
+.panel select { padding: 10px; margin: 6px 0 10px; }
+.mapa { min-width: 0; }
+#map { width: 100%; height: calc(100vh - 150px); min-height: 450px; border-radius: 12px; }
+#datosAgencia { white-space: pre-line; background: #ECFEFF; border-radius: 8px; padding: 0; margin: 8px 0;
+                font-size: 14px; }
+#datosAgencia:not(:empty) { padding: 12px; }
+.ruta { border: 1px solid #E2E8F0; padding: 10px; margin: 10px 0; border-radius: 8px; }
+.ruta.seleccionada { border: 2px solid #0E7490; background: #F0FDFA; }
+.ruta h4 { margin: 0 0 6px; }
+.ruta p { margin: 4px 0; font-size: 14px; }
+.instrucciones p { font-size: 13px; margin: 4px 0; border-bottom: 1px dashed #E2E8F0; padding-bottom: 4px; }
+@media (max-width: 800px) {
+    .mapa-contenedor { grid-template-columns: 1fr; }
+    .panel { max-height: none; }
+    #map { height: 450px; }
+}

@@ -8,3 +8,10 @@
 **/obj/
 **/.vs/
 *.user
+
+# Compilación Java / NetBeans / Android (los scripts recompilan si faltan)
+**/build/
+**/dist/
+**/nbproject/private/
+**/.gradle/
+**/local.properties

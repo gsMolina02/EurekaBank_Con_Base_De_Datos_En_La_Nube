@@ -43,14 +43,24 @@ public class AccesoDB {
                 + "&connectTimeout=10000&socketTimeout=30000";
     }
 
+    /** Usuario de MySQL (también lo usa Hibernate en el MASHUP). */
+    public static String getUser() {
+        return envOrDefault("EUREKABANK_RDS_USER", DEFAULT_USER);
+    }
+
+    /** Contraseña de MySQL (también la usa Hibernate en el MASHUP). */
+    public static String getPassword() {
+        return envOrDefault("EUREKABANK_RDS_PASS", DEFAULT_PASS);
+    }
+
     public static Connection getConnection() throws SQLException {
         Connection cn = null;
         try {
             String driver = "com.mysql.cj.jdbc.Driver";
             Class.forName(driver).getDeclaredConstructor().newInstance();
             String url  = getJdbcUrl();
-            String user = envOrDefault("EUREKABANK_RDS_USER", DEFAULT_USER);
-            String pass = envOrDefault("EUREKABANK_RDS_PASS", DEFAULT_PASS);
+            String user = getUser();
+            String pass = getPassword();
             cn = DriverManager.getConnection(url, user, pass);
         } catch (SQLException e) {
             throw e;

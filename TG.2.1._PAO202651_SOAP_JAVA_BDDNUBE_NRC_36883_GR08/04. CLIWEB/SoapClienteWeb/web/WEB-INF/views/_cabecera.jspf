@@ -1,0 +1,27 @@
+<%-- Cabecera y navegación comunes del MASHUP (incluir después de definir la variable "seccion"). --%>
+<%@ taglib prefix="c" uri="jakarta.tags.core" %>
+<%@ taglib prefix="fmt" uri="jakarta.tags.fmt" %>
+<%-- Importes con formato fijo (1,234.56) aunque el navegador no envíe su idioma. --%>
+<fmt:setLocale value="en_US" scope="request"/>
+<c:set var="ctx" value="${pageContext.request.contextPath}"/>
+<header class="barra">
+    <a href="${ctx}/index.jsp" class="marca">
+        <img src="${ctx}/images/sullivan.png" alt="EurekaBank">
+        <span><b>EurekaBank</b><small>Mashup Web · SOAP Java (GR08)</small></span>
+    </a>
+    <div class="usuario">
+        👤 <b><c:out value="${empty perfil.nombreCliente ? sessionScope.USER_LOGIN : perfil.nombreCliente}"/></b>
+        <c:if test="${sessionScope.rol == 'ADMIN'}"><span class="etiqueta">ADMIN</span></c:if>
+    </div>
+</header>
+<nav class="menu">
+    <a href="${ctx}/index.jsp">Mis cuentas</a>
+    <a href="${ctx}/conversion" class="${seccion == 'conversion' ? 'activo' : ''}">Conversión monetaria</a>
+    <a href="${ctx}/pago-qr" class="${seccion == 'pago' ? 'activo' : ''}">Pagar mediante QR</a>
+    <a href="${ctx}/pagos/historial" class="${seccion == 'historial' ? 'activo' : ''}">Historial de pagos</a>
+    <a href="${ctx}/agencias" class="${seccion == 'agencias' ? 'activo' : ''}">Agencias</a>
+    <c:if test="${sessionScope.rol == 'ADMIN'}">
+        <a href="${ctx}/admin/establecimientos" class="${seccion == 'admin' ? 'activo' : ''}">Administración QR</a>
+    </c:if>
+    <a href="${ctx}/Login.jsp?salir=1" class="salir">Cerrar sesión</a>
+</nav>

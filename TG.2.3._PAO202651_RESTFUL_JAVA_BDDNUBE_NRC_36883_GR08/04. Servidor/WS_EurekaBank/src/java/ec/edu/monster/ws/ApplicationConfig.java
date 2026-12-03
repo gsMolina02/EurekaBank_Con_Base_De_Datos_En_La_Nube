@@ -19,6 +19,7 @@ public class ApplicationConfig extends Application {
 
     private void addRestResourceClasses(Set<Class<?>> resources) {
         resources.add(ec.edu.monster.ws.CoreBancarioResource.class);
+        resources.add(ec.edu.monster.ws.MashupResource.class); // MASHUP: pagos QR y agencias
     }
 }
 

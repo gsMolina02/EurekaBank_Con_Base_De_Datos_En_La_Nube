@@ -88,9 +88,11 @@
 
         .nav-tabs {
             display: flex;
+            flex-wrap: wrap;
             gap: 6px;
             list-style: none;
         }
+        a.nav-mashup { text-decoration: none; }
         .nav-item {
             padding: 9px 16px;
             border-radius: 10px;
@@ -493,6 +495,11 @@
             <li class="nav-item" onclick="mostrarPestana('transferencias')">
                 🔄 Transferencia
             </li>
+            <!-- MASHUP: conversión (Frankfurter), pagos QR y agencias (Leaflet + OSRM) -->
+            <li><a class="nav-item nav-mashup" href="conversion">💱 Conversión monetaria</a></li>
+            <li><a class="nav-item nav-mashup" href="pago-qr">📷 Pagar mediante QR</a></li>
+            <li><a class="nav-item nav-mashup" href="pagos/historial">🧾 Historial de pagos</a></li>
+            <li><a class="nav-item nav-mashup" href="agencias">📍 Agencias</a></li>
         </ul>
 
         <!-- USUARIO ACTIVO Y SALIR -->

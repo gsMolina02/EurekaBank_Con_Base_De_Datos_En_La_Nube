@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<web-app version="6.0" xmlns="https://jakarta.ee/xml/ns/jakartaee"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="https://jakarta.ee/xml/ns/jakartaee https://jakarta.ee/xml/ns/jakartaee/web-app_6_0.xsd">
+    <display-name>SoapClienteWeb</display-name>
+    <!-- URL del servicio SOAP WSEurekaBank (IP, host:puerto o URL). La variable de entorno
+         EUREKABANK_SOAP_URL tiene prioridad. Lo actualiza CONFIGURAR_IP_CLIENTES.ps1 -->
+    <context-param>
+        <param-name>EUREKABANK_SOAP_URL</param-name>
+        <param-value>http://localhost:8080</param-value>
+    </context-param>
+    <session-config>
+        <session-timeout>30</session-timeout>
+    </session-config>
+    <!-- Los fragmentos .jspf incluidos en las vistas del MASHUP están en UTF-8 -->
+    <jsp-config>
+        <jsp-property-group>
+            <url-pattern>*.jspf</url-pattern>
+            <page-encoding>UTF-8</page-encoding>
+        </jsp-property-group>
+    </jsp-config>
+    <!-- Errores internos: mensaje genérico, sin detalles de las excepciones -->
+    <error-page>
+        <error-code>500</error-code>
+        <location>/WEB-INF/views/error-interno.jsp</location>
+    </error-page>
+    <welcome-file-list>
+        <welcome-file>Login.jsp</welcome-file>
+    </welcome-file-list>
+</web-app>
