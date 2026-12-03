@@ -65,10 +65,13 @@
         android:id="@+id/txtInfoMoneda"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
+        android:background="@drawable/card_movimiento_bg"
+        android:padding="10dp"
         android:text="Moneda: Cargando..."
-        android:textColor="#2563EB"
-        android:textSize="12sp"
+        android:textColor="#15803D"
+        android:textSize="13sp"
         android:textStyle="bold"
+        android:layout_marginTop="4dp"
         android:layout_marginBottom="10dp" />
 
     <LinearLayout
@@ -97,55 +100,30 @@
             android:textColor="#444444" />
     </LinearLayout>
 
-    <!-- Cabecera de la tabla de movimientos -->
+    <!-- Cabecera limpia de la lista de movimientos -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="horizontal"
         android:background="#2563EB"
-        android:padding="6dp">
-
-        <TextView
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_weight="1.1"
-            android:text="Cuenta"
-            android:textColor="@android:color/white"
-            android:textSize="12sp"
-            android:textStyle="bold" />
-
-        <TextView
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_weight="1.1"
-            android:text="Fecha"
-            android:textColor="@android:color/white"
-            android:textSize="12sp"
-            android:textStyle="bold" />
+        android:paddingStart="12dp"
+        android:paddingEnd="12dp"
+        android:paddingTop="8dp"
+        android:paddingBottom="8dp">
 
         <TextView
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
-            android:text="Tipo"
+            android:text="Historial de Movimientos"
             android:textColor="@android:color/white"
-            android:textSize="12sp"
+            android:textSize="13sp"
             android:textStyle="bold" />
 
         <TextView
-            android:layout_width="0dp"
+            android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_weight="1"
-            android:text="Acción"
-            android:textColor="@android:color/white"
-            android:textSize="12sp"
-            android:textStyle="bold" />
-
-        <TextView
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_weight="1.1"
-            android:text="Importe"
+            android:text="Importe (USD)"
             android:textColor="@android:color/white"
             android:textSize="12sp"
             android:textStyle="bold" />

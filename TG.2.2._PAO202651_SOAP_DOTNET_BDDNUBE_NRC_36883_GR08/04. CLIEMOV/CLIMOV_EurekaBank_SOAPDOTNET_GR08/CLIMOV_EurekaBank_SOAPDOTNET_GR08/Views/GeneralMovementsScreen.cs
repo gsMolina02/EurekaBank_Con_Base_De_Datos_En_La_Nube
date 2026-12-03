@@ -97,39 +97,73 @@ namespace CLIMOV_EurekaBank_SOAPDOTNET_GR08.Views
 
             _movementsList.ItemTemplate = new DataTemplate(() =>
             {
-                var tipo = new Label { FontSize = 15, FontAttributes = FontAttributes.Bold };
+                var tipo = new Label
+                {
+                    FontSize = 14,
+                    FontAttributes = FontAttributes.Bold,
+                    LineBreakMode = LineBreakMode.WordWrap
+                };
                 tipo.SetBinding(Label.TextProperty, nameof(MovementSummary.TipoImporte));
                 tipo.SetBinding(Label.TextColorProperty, nameof(MovementSummary.Color));
+
+                var saldo = new Label
+                {
+                    FontSize = 13,
+                    FontAttributes = FontAttributes.Bold,
+                    TextColor = Color.FromArgb("#1565C0"),
+                    HorizontalTextAlignment = TextAlignment.End,
+                    VerticalOptions = LayoutOptions.Start
+                };
+                saldo.SetBinding(Label.TextProperty, nameof(MovementSummary.SaldoTexto));
+
+                var topRow = new Grid
+                {
+                    ColumnSpacing = 8,
+                    ColumnDefinitions = { new ColumnDefinition(GridLength.Star), new ColumnDefinition(GridLength.Auto) }
+                };
+                topRow.Add(tipo, 0, 0);
+                topRow.Add(saldo, 1, 0);
 
                 var fecha = new Label { FontSize = 12, TextColor = Color.FromArgb("#757575") };
                 fecha.SetBinding(Label.TextProperty, nameof(MovementSummary.Fecha));
 
-                var refLabel = new Label { FontSize = 12, TextColor = Color.FromArgb("#424242"), HorizontalTextAlignment = TextAlignment.End };
+                var refLabel = new Label
+                {
+                    FontSize = 12,
+                    FontAttributes = FontAttributes.Bold,
+                    TextColor = Color.FromArgb("#3730A3"),
+                    LineBreakMode = LineBreakMode.WordWrap
+                };
                 refLabel.SetBinding(Label.TextProperty, nameof(MovementSummary.Referencia));
 
-                var saldo = new Label { FontSize = 13, FontAttributes = FontAttributes.Bold, TextColor = Color.FromArgb("#1565C0"), HorizontalTextAlignment = TextAlignment.End };
-                saldo.SetBinding(Label.TextProperty, nameof(MovementSummary.SaldoTexto));
-
-                var grid = new Grid
+                var refPill = new Border
                 {
-                    Padding = new Thickness(16, 12),
-                    RowDefinitions = { new RowDefinition(GridLength.Auto), new RowDefinition(GridLength.Auto) },
-                    ColumnDefinitions = { new ColumnDefinition(GridLength.Star), new ColumnDefinition(GridLength.Auto) }
+                    BackgroundColor = Color.FromArgb("#EEF2FF"),
+                    Stroke = Color.FromArgb("#C7D2FE"),
+                    StrokeThickness = 1,
+                    Padding = new Thickness(10, 6),
+                    Margin = new Thickness(0, 4, 0, 0),
+                    StrokeShape = new RoundRectangle { CornerRadius = 8 },
+                    Content = refLabel
                 };
-                grid.Add(tipo, 0, 0);
-                grid.Add(fecha, 0, 1);
-                grid.Add(saldo, 1, 0);
-                grid.Add(refLabel, 1, 1);
+                refPill.SetBinding(VisualElement.IsVisibleProperty, nameof(MovementSummary.TieneReferencia));
+
+                var cardContent = new VerticalStackLayout
+                {
+                    Padding = new Thickness(14, 12),
+                    Spacing = 4,
+                    Children = { topRow, fecha, refPill }
+                };
 
                 return new Border
                 {
                     BackgroundColor = Colors.White,
-                    Stroke = Color.FromArgb("#EEEEEE"),
+                    Stroke = Color.FromArgb("#E2E8F0"),
                     StrokeThickness = 1,
                     Margin = new Thickness(16, 4),
                     Padding = 0,
-                    StrokeShape = new RoundRectangle { CornerRadius = 10 },
-                    Content = grid
+                    StrokeShape = new RoundRectangle { CornerRadius = 12 },
+                    Content = cardContent
                 };
             });
 

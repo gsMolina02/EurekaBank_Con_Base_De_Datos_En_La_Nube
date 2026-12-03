@@ -165,11 +165,12 @@ namespace CLIMOV_EurekaBank_SOAPDOTNET_GR08.Services
 
     public sealed record MovementSummary(string Tipo, decimal Importe, DateTime FechaReal, string ReferenciaBase, decimal Saldo)
     {
-        public string TipoImporte => $"{Tipo} {(Importe >= 0 ? "+" : string.Empty)}{Importe:N2}";
+        public string TipoImporte => $"{Tipo} {(Importe >= 0 ? "+$" : "-$")}{Math.Abs(Importe):N2}";
         public string Fecha => FechaReal == DateTime.MinValue ? string.Empty : FechaReal.ToString("dd/MM/yyyy HH:mm", CultureInfo.CurrentCulture);
-        public string Referencia => string.IsNullOrWhiteSpace(ReferenciaBase) ? string.Empty : $"Ref: {ReferenciaBase}";
+        public bool TieneReferencia => !string.IsNullOrWhiteSpace(ReferenciaBase);
+        public string Referencia => string.IsNullOrWhiteSpace(ReferenciaBase) ? string.Empty : ReferenciaBase.Trim();
         public string SaldoTexto => $"Saldo: $ {Saldo:N2}";
-        public Color Color => Importe >= 0 ? Color.FromArgb("#388E3C") : Color.FromArgb("#D32F2F");
+        public Color Color => Importe >= 0 ? Color.FromArgb("#2E7D32") : Color.FromArgb("#D32F2F");
     }
 
     public sealed record OperationResult(int Codigo, string Mensaje)
