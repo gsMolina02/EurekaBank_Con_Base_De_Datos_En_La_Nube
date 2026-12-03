@@ -1,0 +1,4 @@
+Manifest-Version: 1.0
+Main-Class: ec.edu.monster.restclienteconsola.RestClienteConsola
+Class-Path: lib/gson-2.7.jar
+

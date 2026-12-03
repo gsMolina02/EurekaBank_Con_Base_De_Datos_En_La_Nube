@@ -3,7 +3,15 @@
 *.tmp
 *.bak
 
-# Compilación de .NET / Visual Studio (cliente móvil)
+# Compilación de Java / NetBeans / Android / Gradle
+**/build/
+**/dist/
+**/.gradle/
+**/.idea/
+**/nbproject/private/
+local.properties
+
+# Compilación de .NET / Visual Studio
 **/bin/
 **/obj/
 **/.vs/
