@@ -1,16 +1,16 @@
 @echo off
 chcp 65001 >nul
-title EurekaBank SOAP .NET - Servidor WCF (Puerto 62278 -> AWS RDS)
+title EurekaBank SOAP .NET - Servidor WCF (Puerto 62278 -> AWS RDS SQL Server)
 echo ============================================================================
 echo   INICIANDO SERVIDOR SOAP WCF EUREKABANK (GRUPO 08)
-echo   Puerto Local: 62278 ^| Base de Datos: AWS RDS for MySQL 8.0 (eurekabank)
+echo   Puerto Local: 62278 ^| Base de Datos: AWS RDS for SQL Server (eurekabank)
 echo ============================================================================
 echo.
 
-:: 1. Verificar configuracion de AWS RDS en Web.config
-echo [1/2] Verificando conexion configurada hacia AWS RDS MySQL...
+:: 1. Verificar configuracion de AWS RDS SQL Server en Web.config
+echo [1/2] Verificando conexion configurada hacia AWS RDS SQL Server...
 set "WEBCONFIG=%~dp0WS_EuBank_SOAPDOTNET_GR08\WS_EuBank_SOAPDOTNET_GR08\Web.config"
-powershell -NoProfile -Command "$cfg = Get-Content '%WEBCONFIG%' -Raw; if ($cfg -match 'Server=([^;]+);') { $h = $matches[1]; Write-Host ('      Host RDS: ' + $h); if ($h -like 'PENDIENTE*') { Write-Host '      [AVISO] Aun no has configurado el endpoint real de AWS RDS. Ejecuta CONFIGURAR_AWS_RDS.bat' -ForegroundColor Yellow } else { $t = Test-NetConnection -ComputerName $h -Port 3306 -WarningAction SilentlyContinue; if ($t.TcpTestSucceeded) { Write-Host '      [OK] Puerto 3306 accesible en AWS RDS.' -ForegroundColor Green } else { Write-Host '      [AVISO] No responde el puerto 3306 en AWS RDS (revisa Security Group / estado de la instancia).' -ForegroundColor Yellow } } }"
+powershell -NoProfile -Command "$cfg = Get-Content '%WEBCONFIG%' -Raw; if ($cfg -match 'Server=([^,;]+)(?:,(\d+))?;') { $h = $matches[1]; $p = if ($matches[2]) { [int]$matches[2] } else { 1433 }; Write-Host ('      Host RDS: ' + $h + ':' + $p); if ($h -like 'PENDIENTE*') { Write-Host '      [AVISO] Aun no has configurado el endpoint real de AWS RDS. Ejecuta CONFIGURAR_AWS_RDS.bat' -ForegroundColor Yellow } else { $t = Test-NetConnection -ComputerName $h -Port $p -WarningAction SilentlyContinue; if ($t.TcpTestSucceeded) { Write-Host ('      [OK] Puerto ' + $p + ' accesible en AWS RDS SQL Server.') -ForegroundColor Green } else { Write-Host ('      [AVISO] No responde el puerto ' + $p + ' en AWS RDS (revisa Security Group / estado de la instancia).') -ForegroundColor Yellow } } }"
 echo.
 
 :: 2. Verificar si IIS Express / WCF ya esta activo

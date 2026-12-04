@@ -1,13 +1,13 @@
 using System.Globalization;
-using MySqlConnector;
+using Microsoft.Data.SqlClient;
 using WS_EuBank_RESTDOTNET_GR08.DB;
 using WS_EuBank_RESTDOTNET_GR08.Models;
 
 namespace WS_EuBank_RESTDOTNET_GR08.Services
 {
     /// <summary>
-    /// Servicio transaccional del Core Bancario EurekaBank con control ACID en MySQL
-    /// (SELECT ... FOR UPDATE + COMMIT / ROLLBACK).
+    /// Servicio transaccional del Core Bancario EurekaBank con control ACID en Microsoft SQL Server
+    /// (WITH (UPDLOCK, ROWLOCK) + COMMIT / ROLLBACK).
     /// Grupo 08 (Gustavo Molina / Daniela Tituaña) - NRC 36883
     /// </summary>
     public class EurekaService
@@ -20,7 +20,7 @@ namespace WS_EuBank_RESTDOTNET_GR08.Services
 
         private const string SelectCuenta =
             "SELECT c.chr_cuencodigo, c.dec_cuensaldo, c.vch_cuenestado, c.int_cuencontmov, " +
-            "TRIM(CONCAT(cl.vch_clienombre, ' ', cl.vch_cliepaterno, ' ', cl.vch_cliematerno)) AS titular, " +
+            "LTRIM(RTRIM(CONCAT(cl.vch_clienombre, ' ', cl.vch_cliepaterno, ' ', cl.vch_cliematerno))) AS titular, " +
             "m.vch_monedescripcion " +
             "FROM Cuenta c " +
             "JOIN Cliente cl ON c.chr_cliecodigo = cl.chr_cliecodigo " +
@@ -31,9 +31,25 @@ namespace WS_EuBank_RESTDOTNET_GR08.Services
 
         private const string InsertMovimiento =
             "INSERT INTO Movimiento(chr_cuencodigo, int_movinumero, dtt_movifecha, chr_emplcodigo, chr_tipocodigo, dec_moviimporte, chr_cuenreferencia) " +
-            "VALUES (@cuenta, @nromov, SYSDATE(), @emp, @tipo, @importe, @ref)";
+            "VALUES (@cuenta, @nromov, GETDATE(), @emp, @tipo, @importe, @ref)";
 
         private static string Dinero(decimal valor) => valor.ToString("F2", CultureInfo.InvariantCulture);
+
+        private static string GetStr(SqlDataReader rd, string col)
+        {
+            int idx = rd.GetOrdinal(col);
+            return rd.IsDBNull(idx) ? "" : rd.GetString(idx).Trim();
+        }
+
+        private static string? GetStrOrNull(SqlDataReader rd, string col)
+        {
+            int idx = rd.GetOrdinal(col);
+            return rd.IsDBNull(idx) ? null : rd.GetString(idx).Trim();
+        }
+
+        private static decimal GetDec(SqlDataReader rd, string col) => rd.GetDecimal(rd.GetOrdinal(col));
+        private static int GetInt(SqlDataReader rd, string col) => rd.GetInt32(rd.GetOrdinal(col));
+        private static DateTime GetDt(SqlDataReader rd, string col) => rd.GetDateTime(rd.GetOrdinal(col));
 
         // ===================================================================
         // CONSULTAS
@@ -49,7 +65,7 @@ namespace WS_EuBank_RESTDOTNET_GR08.Services
                 "WHERE LOWER(vch_emplusuario) = LOWER(@usuario) AND vch_emplclave = @clave AND vch_emplestado = 'ACTIVO'";
 
             await using var cn = await AccesoDB.ObtenerConexionAsync();
-            await using var cmd = new MySqlCommand(sql, cn);
+            await using var cmd = new SqlCommand(sql, cn);
             cmd.Parameters.AddWithValue("@usuario", usuario.Trim());
             cmd.Parameters.AddWithValue("@clave", clave.Trim());
             long total = Convert.ToInt64(await cmd.ExecuteScalarAsync());
@@ -60,32 +76,33 @@ namespace WS_EuBank_RESTDOTNET_GR08.Services
         {
             var lista = new List<CuentaDto>();
             await using var cn = await AccesoDB.ObtenerConexionAsync();
-            await using var cmd = new MySqlCommand(SelectCuenta + "ORDER BY c.chr_cuencodigo", cn);
+            await using var cmd = new SqlCommand(SelectCuenta + "OPTION (LOOP JOIN)", cn);
             await using var rd = await cmd.ExecuteReaderAsync();
             while (await rd.ReadAsync())
             {
                 lista.Add(LeerCuenta(rd));
             }
+            lista.Sort((a, b) => string.CompareOrdinal(a.Cuenta, b.Cuenta));
             return lista;
         }
 
         public async Task<CuentaDto?> ObtenerCuentaAsync(string cuenta)
         {
             await using var cn = await AccesoDB.ObtenerConexionAsync();
-            await using var cmd = new MySqlCommand(SelectCuenta + "WHERE c.chr_cuencodigo = @cuenta", cn);
+            await using var cmd = new SqlCommand(SelectCuenta + "WHERE c.chr_cuencodigo = @cuenta OPTION (LOOP JOIN)", cn);
             cmd.Parameters.AddWithValue("@cuenta", (cuenta ?? "").Trim());
             await using var rd = await cmd.ExecuteReaderAsync();
             return await rd.ReadAsync() ? LeerCuenta(rd) : null;
         }
 
-        private static CuentaDto LeerCuenta(MySqlDataReader rd) => new CuentaDto
+        private static CuentaDto LeerCuenta(SqlDataReader rd) => new CuentaDto
         {
-            Cuenta = rd.GetString("chr_cuencodigo"),
-            Saldo = rd.GetDecimal("dec_cuensaldo"),
-            Estado = rd.GetString("vch_cuenestado"),
-            ContMov = rd.GetInt32("int_cuencontmov"),
-            Cliente = rd.GetString("titular"),
-            Moneda = rd.GetString("vch_monedescripcion")
+            Cuenta = GetStr(rd, "chr_cuencodigo"),
+            Saldo = GetDec(rd, "dec_cuensaldo"),
+            Estado = GetStr(rd, "vch_cuenestado"),
+            ContMov = GetInt(rd, "int_cuencontmov"),
+            Cliente = GetStr(rd, "titular"),
+            Moneda = GetStr(rd, "vch_monedescripcion")
         };
 
         public async Task<List<MovimientoDto>> LeerMovimientosAsync(string cuenta)
@@ -94,46 +111,47 @@ namespace WS_EuBank_RESTDOTNET_GR08.Services
                 "SELECT m.chr_cuencodigo AS cuenta, m.int_movinumero AS nromov, m.dtt_movifecha AS fecha, " +
                 "t.chr_tipocodigo AS tipocod, t.vch_tipodescripcion AS tipo, t.vch_tipoaccion AS accion, " +
                 "m.dec_moviimporte AS importe, m.chr_cuenreferencia AS cuenref, " +
-                "TRIM(CONCAT(clref.vch_clienombre, ' ', clref.vch_cliepaterno, ' ', clref.vch_cliematerno)) AS nombreref " +
-                "FROM TipoMovimiento t INNER JOIN Movimiento m ON t.chr_tipocodigo = m.chr_tipocodigo " +
+                "CASE WHEN clref.chr_cliecodigo IS NULL THEN NULL ELSE LTRIM(RTRIM(CONCAT(clref.vch_clienombre, ' ', clref.vch_cliepaterno, ' ', clref.vch_cliematerno))) END AS nombreref " +
+                "FROM Movimiento m INNER JOIN TipoMovimiento t ON t.chr_tipocodigo = m.chr_tipocodigo " +
                 "LEFT JOIN Cuenta cref ON m.chr_cuenreferencia = cref.chr_cuencodigo " +
                 "LEFT JOIN Cliente clref ON cref.chr_cliecodigo = clref.chr_cliecodigo " +
                 "WHERE m.chr_cuencodigo = @cuenta " +
-                "ORDER BY m.int_movinumero";
+                "OPTION (LOOP JOIN)";
 
             var lista = new List<MovimientoDto>();
             await using var cn = await AccesoDB.ObtenerConexionAsync();
-            await using var cmd = new MySqlCommand(sql, cn);
+            await using var cmd = new SqlCommand(sql, cn);
             cmd.Parameters.AddWithValue("@cuenta", (cuenta ?? "").Trim());
             await using var rd = await cmd.ExecuteReaderAsync();
             while (await rd.ReadAsync())
             {
-                string tipoDesc = rd.GetString("tipo");
-                string tipoCod = rd.GetString("tipocod");
-                string accion = rd.GetString("accion");
-                string? cuenRef = rd.IsDBNull(rd.GetOrdinal("cuenref")) ? null : rd.GetString("cuenref");
-                string? nombreRef = rd.IsDBNull(rd.GetOrdinal("nombreref")) ? null : rd.GetString("nombreref");
+                string tipoDesc = GetStr(rd, "tipo");
+                string tipoCod = GetStr(rd, "tipocod");
+                string accion = GetStr(rd, "accion");
+                string? cuenRef = GetStrOrNull(rd, "cuenref");
+                string? nombreRef = GetStrOrNull(rd, "nombreref");
 
                 if (!string.IsNullOrWhiteSpace(cuenRef))
                 {
                     string prefijo = (tipoCod == TipoTransferenciaSalida || accion.Equals("SALIDA", StringComparison.OrdinalIgnoreCase))
                         ? "Para: " : "De: ";
                     string detalle = !string.IsNullOrWhiteSpace(nombreRef)
-                        ? $"{prefijo}{nombreRef.Trim()} ({cuenRef.Trim()})"
-                        : $"{prefijo}{cuenRef.Trim()}";
+                        ? $"{prefijo}{nombreRef} ({cuenRef})"
+                        : $"{prefijo}{cuenRef}";
                     tipoDesc = $"{tipoDesc} | {detalle}";
                 }
 
                 lista.Add(new MovimientoDto
                 {
-                    Cuenta = rd.GetString("cuenta"),
-                    Nromov = rd.GetInt32("nromov"),
-                    Fecha = rd.GetDateTime("fecha"),
+                    Cuenta = GetStr(rd, "cuenta"),
+                    Nromov = GetInt(rd, "nromov"),
+                    Fecha = GetDt(rd, "fecha"),
                     Tipo = tipoDesc,
                     Accion = accion,
-                    Importe = rd.GetDecimal("importe")
+                    Importe = GetDec(rd, "importe")
                 });
             }
+            lista.Sort((a, b) => a.Nromov.CompareTo(b.Nromov));
             return lista;
         }
 
@@ -162,31 +180,32 @@ namespace WS_EuBank_RESTDOTNET_GR08.Services
             if (importe <= 0)
                 return Fallo(result, "El monto debe ser mayor a cero.");
 
-            MySqlConnection? cn = null;
-            MySqlTransaction? tx = null;
+            SqlConnection? cn = null;
+            SqlTransaction? tx = null;
             try
             {
                 cn = await AccesoDB.ObtenerConexionAsync();
-                tx = await cn.BeginTransactionAsync();
+                tx = (SqlTransaction)await cn.BeginTransactionAsync();
 
                 const string qLock =
                     "SELECT c.dec_cuensaldo, c.int_cuencontmov, " +
-                    "TRIM(CONCAT(cl.vch_clienombre, ' ', cl.vch_cliepaterno)) AS titular " +
-                    "FROM Cuenta c JOIN Cliente cl ON c.chr_cliecodigo = cl.chr_cliecodigo " +
-                    "WHERE c.chr_cuencodigo = @cuenta AND c.vch_cuenestado = 'ACTIVO' FOR UPDATE";
+                    "LTRIM(RTRIM(CONCAT(cl.vch_clienombre, ' ', cl.vch_cliepaterno))) AS titular " +
+                    "FROM Cuenta c WITH (UPDLOCK, ROWLOCK) JOIN Cliente cl ON c.chr_cliecodigo = cl.chr_cliecodigo " +
+                    "WHERE c.chr_cuencodigo = @cuenta AND c.vch_cuenestado = 'ACTIVO' " +
+                    "OPTION (LOOP JOIN)";
 
                 decimal saldo;
                 int cont;
                 string titular;
-                await using (var cmd = new MySqlCommand(qLock, cn, tx))
+                await using (var cmd = new SqlCommand(qLock, cn, tx))
                 {
                     cmd.Parameters.AddWithValue("@cuenta", cuenta);
                     await using var rd = await cmd.ExecuteReaderAsync();
                     if (!await rd.ReadAsync())
                         throw new OperacionException($"La cuenta {cuenta} no existe o no está activa.");
-                    saldo = rd.GetDecimal("dec_cuensaldo");
-                    cont = rd.GetInt32("int_cuencontmov");
-                    titular = rd.GetString("titular");
+                    saldo = GetDec(rd, "dec_cuensaldo");
+                    cont = GetInt(rd, "int_cuencontmov");
+                    titular = GetStr(rd, "titular");
                 }
 
                 if (esRetiro && saldo < importe)
@@ -242,32 +261,30 @@ namespace WS_EuBank_RESTDOTNET_GR08.Services
             if (importe <= 0)
                 return Fallo(result, "El monto debe ser mayor a cero.");
 
-            MySqlConnection? cn = null;
-            MySqlTransaction? tx = null;
+            SqlConnection? cn = null;
+            SqlTransaction? tx = null;
             try
             {
                 cn = await AccesoDB.ObtenerConexionAsync();
-                tx = await cn.BeginTransactionAsync();
+                tx = (SqlTransaction)await cn.BeginTransactionAsync();
 
-                // Se bloquean ambas cuentas en una sola sentencia, recorriendo la PK en orden ascendente:
-                // dos transferencias cruzadas (A->B y B->A) adquieren los bloqueos en el mismo orden y no se interbloquean.
                 const string qLock =
                     "SELECT c.chr_cuencodigo, c.dec_cuensaldo, c.int_cuencontmov, " +
-                    "TRIM(CONCAT(cl.vch_clienombre, ' ', cl.vch_cliepaterno)) AS titular " +
-                    "FROM Cuenta c JOIN Cliente cl ON c.chr_cliecodigo = cl.chr_cliecodigo " +
+                    "LTRIM(RTRIM(CONCAT(cl.vch_clienombre, ' ', cl.vch_cliepaterno))) AS titular " +
+                    "FROM Cuenta c WITH (UPDLOCK, ROWLOCK) JOIN Cliente cl ON c.chr_cliecodigo = cl.chr_cliecodigo " +
                     "WHERE c.chr_cuencodigo IN (@origen, @destino) AND c.vch_cuenestado = 'ACTIVO' " +
-                    "ORDER BY c.chr_cuencodigo FOR UPDATE";
+                    "OPTION (LOOP JOIN)";
 
                 var cuentas = new Dictionary<string, (decimal Saldo, int Cont, string Titular)>();
-                await using (var cmd = new MySqlCommand(qLock, cn, tx))
+                await using (var cmd = new SqlCommand(qLock, cn, tx))
                 {
                     cmd.Parameters.AddWithValue("@origen", cuentaOrigen);
                     cmd.Parameters.AddWithValue("@destino", cuentaDestino);
                     await using var rd = await cmd.ExecuteReaderAsync();
                     while (await rd.ReadAsync())
                     {
-                        cuentas[rd.GetString("chr_cuencodigo").Trim()] =
-                            (rd.GetDecimal("dec_cuensaldo"), rd.GetInt32("int_cuencontmov"), rd.GetString("titular"));
+                        cuentas[GetStr(rd, "chr_cuencodigo")] =
+                            (GetDec(rd, "dec_cuensaldo"), GetInt(rd, "int_cuencontmov"), GetStr(rd, "titular"));
                     }
                 }
 
@@ -314,19 +331,19 @@ namespace WS_EuBank_RESTDOTNET_GR08.Services
         // AUXILIARES
         // ===================================================================
 
-        private static async Task ActualizarCuentaAsync(MySqlConnection cn, MySqlTransaction tx, string cuenta, decimal saldo, int cont)
+        private static async Task ActualizarCuentaAsync(SqlConnection cn, SqlTransaction tx, string cuenta, decimal saldo, int cont)
         {
-            await using var cmd = new MySqlCommand(UpdateCuenta, cn, tx);
+            await using var cmd = new SqlCommand(UpdateCuenta, cn, tx);
             cmd.Parameters.AddWithValue("@saldo", saldo);
             cmd.Parameters.AddWithValue("@cont", cont);
             cmd.Parameters.AddWithValue("@cuenta", cuenta);
             await cmd.ExecuteNonQueryAsync();
         }
 
-        private static async Task InsertarMovimientoAsync(MySqlConnection cn, MySqlTransaction tx, string cuenta, int nromov,
+        private static async Task InsertarMovimientoAsync(SqlConnection cn, SqlTransaction tx, string cuenta, int nromov,
             string codEmp, string tipo, decimal importe, string? cuentaReferencia)
         {
-            await using var cmd = new MySqlCommand(InsertMovimiento, cn, tx);
+            await using var cmd = new SqlCommand(InsertMovimiento, cn, tx);
             cmd.Parameters.AddWithValue("@cuenta", cuenta);
             cmd.Parameters.AddWithValue("@nromov", nromov);
             cmd.Parameters.AddWithValue("@emp", codEmp);
@@ -336,7 +353,7 @@ namespace WS_EuBank_RESTDOTNET_GR08.Services
             await cmd.ExecuteNonQueryAsync();
         }
 
-        private static async Task RollbackSilenciosoAsync(MySqlTransaction? tx)
+        private static async Task RollbackSilenciosoAsync(SqlTransaction? tx)
         {
             if (tx == null) return;
             try { await tx.RollbackAsync(); } catch { /* la conexion pudo haberse perdido */ }

@@ -1,10 +1,10 @@
 @echo off
 chcp 65001 >nul
-title EurekaBank RESTful .NET - Servidor ASP.NET Core (Puerto 5000 -> AWS RDS)
+title EurekaBank RESTful .NET - Servidor ASP.NET Core (Puerto 5000 -> AWS RDS SQL Server)
 set "ROOT=%~dp0"
 echo ============================================================================
 echo   INICIANDO SERVIDOR RESTFUL .NET EUREKABANK (GRUPO 08)
-echo   Puerto Local: 5000 ^| Base de Datos: AWS RDS for MySQL 8.0 (eurekabank)
+echo   Puerto Local: 5000 ^| Base de Datos: AWS RDS for SQL Server (eurekabank)
 echo   Autores: Gustavo Molina y Daniela Tituana - NRC 36883
 echo ============================================================================
 echo.
@@ -12,9 +12,9 @@ echo.
 set "PATH_SERVER=%ROOT%WS_EuBank_RESTDOTNET_GR08\WS_EuBank_RESTDOTNET_GR08"
 set "APPSETTINGS=%PATH_SERVER%\appsettings.json"
 
-:: 1. Verificar configuracion de AWS RDS (variable de entorno o appsettings.json)
-echo [1/3] Verificando conexion configurada hacia AWS RDS MySQL...
-powershell -NoProfile -Command "$cs = $env:EUREKABANK_AWS_CONNECTION_STRING; $src = 'variable de entorno EUREKABANK_AWS_CONNECTION_STRING'; if ([string]::IsNullOrWhiteSpace($cs)) { $cs = (Get-Content '%APPSETTINGS%' -Raw | ConvertFrom-Json).ConnectionStrings.EurekaBankDB; $src = 'appsettings.json' }; Write-Host ('      Origen : ' + $src); if ($cs -match 'Server=([^;]+)') { $h = $matches[1]; $p = 3306; if ($cs -match 'Port=(\d+)') { $p = [int]$matches[1] }; Write-Host ('      Host   : ' + $h + ':' + $p); if ($cs -match 'TU_PASSWORD_AWS_RDS') { Write-Host '      [AVISO] La contrasena aun es el placeholder TU_PASSWORD_AWS_RDS. Ejecuta CONFIGURAR_AWS_RDS.bat' -ForegroundColor Yellow }; $t = Test-NetConnection -ComputerName $h -Port $p -WarningAction SilentlyContinue; if ($t.TcpTestSucceeded) { Write-Host ('      [OK] Puerto ' + $p + ' accesible.') -ForegroundColor Green } else { Write-Host ('      [AVISO] No responde el puerto ' + $p + ' (revisa Security Group / estado de la instancia RDS).') -ForegroundColor Yellow } } else { Write-Host '      [AVISO] No se encontro una cadena de conexion valida.' -ForegroundColor Yellow }"
+:: 1. Verificar configuracion de AWS RDS SQL Server (variable de entorno o appsettings.json)
+echo [1/3] Verificando conexion configurada hacia AWS RDS SQL Server...
+powershell -NoProfile -Command "$cs = $env:EUREKABANK_AWS_CONNECTION_STRING; $src = 'variable de entorno EUREKABANK_AWS_CONNECTION_STRING'; if ([string]::IsNullOrWhiteSpace($cs)) { $cs = (Get-Content '%APPSETTINGS%' -Raw | ConvertFrom-Json).ConnectionStrings.EurekaBankDB; $src = 'appsettings.json' }; Write-Host ('      Origen : ' + $src); if ($cs -match 'Server=([^,;]+)(?:,(\d+))?') { $h = $matches[1]; $p = if ($matches[2]) { [int]$matches[2] } else { 1433 }; Write-Host ('      Host   : ' + $h + ':' + $p); if ($cs -match 'TU_PASSWORD_AWS_RDS') { Write-Host '      [AVISO] La contrasena aun es el placeholder TU_PASSWORD_AWS_RDS. Ejecuta CONFIGURAR_AWS_RDS.bat' -ForegroundColor Yellow }; $t = Test-NetConnection -ComputerName $h -Port $p -WarningAction SilentlyContinue; if ($t.TcpTestSucceeded) { Write-Host ('      [OK] Puerto ' + $p + ' accesible en AWS RDS SQL Server.') -ForegroundColor Green } else { Write-Host ('      [AVISO] No responde el puerto ' + $p + ' (revisa Security Group / estado de la instancia RDS).') -ForegroundColor Yellow } } else { Write-Host '      [AVISO] No se encontro una cadena de conexion valida.' -ForegroundColor Yellow }"
 echo.
 
 :: 2. Verificar si el servidor REST ya esta activo

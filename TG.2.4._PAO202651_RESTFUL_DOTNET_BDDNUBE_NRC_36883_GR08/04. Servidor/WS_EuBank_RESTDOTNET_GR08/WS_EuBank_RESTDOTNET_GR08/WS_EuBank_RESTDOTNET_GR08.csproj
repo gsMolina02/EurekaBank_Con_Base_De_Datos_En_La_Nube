@@ -2,6 +2,7 @@
 
   <!--
     Servicio Web RESTful EurekaBank - ASP.NET Core Web API (.NET 10) sobre Kestrel (puerto 5000).
+    Base de Datos: Microsoft SQL Server (AWS RDS for SQL Server Express).
     Grupo 08 (Gustavo Molina / Daniela Tituaña) - NRC 36883 - PAO 202651
   -->
   <PropertyGroup>
@@ -13,7 +14,7 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <PackageReference Include="MySqlConnector" Version="3.0.0" />
+    <PackageReference Include="Microsoft.Data.SqlClient" Version="6.0.1" />
   </ItemGroup>
 
 </Project>

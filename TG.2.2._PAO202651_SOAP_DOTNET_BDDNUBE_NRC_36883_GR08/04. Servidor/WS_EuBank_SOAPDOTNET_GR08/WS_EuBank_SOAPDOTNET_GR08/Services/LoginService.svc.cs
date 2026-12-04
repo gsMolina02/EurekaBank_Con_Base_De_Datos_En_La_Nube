@@ -1,5 +1,5 @@
 using System;
-using MySql.Data.MySqlClient;
+using System.Data.SqlClient;
 using WS_EuBank_SOAPDOTNET_GR08.DB;
 
 namespace WS_EuBank_SOAPDOTNET_GR08
@@ -19,7 +19,7 @@ namespace WS_EuBank_SOAPDOTNET_GR08
                   AND vch_emplestado = 'ACTIVO'";
 
             using (var cn = ConexionBD.ObtenerConexion())
-            using (var cmd = new MySqlCommand(sql, cn))
+            using (var cmd = new SqlCommand(sql, cn))
             {
                 cmd.Parameters.AddWithValue("@usuario", usuario.Trim());
                 cmd.Parameters.AddWithValue("@clave", clave.Trim());

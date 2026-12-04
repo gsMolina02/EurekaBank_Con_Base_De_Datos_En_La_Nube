@@ -1,13 +1,17 @@
 -- =============================================================================
 -- Universidad de las Fuerzas Armadas ESPE - Arquitectura de Software
 -- NRC 36883 - Grupo 08 (Gustavo Molina, Daniela Tituaña)
--- Esquema: eurekabank (Core Bancario EurekaBank)
--- Archivo: Carga_Datos.sql (Inserción de Datos Iniciales de Prueba)
+-- Esquema: eurekabank (Core Bancario EurekaBank - AWS RDS for SQL Server)
+-- Archivo: Carga_Datos.sql (Insercion de Datos Iniciales de Prueba en T-SQL)
 -- =============================================================================
 
 USE eurekabank;
+GO
 
--- Tabla: Moneda (Todas las cuentas operan en Dólares USD)
+SET DATEFORMAT ymd;
+GO
+
+-- Tabla: Moneda (Todas las cuentas operan en Dolares USD)
 INSERT INTO Moneda VALUES ('01', 'Dolares');
 INSERT INTO Moneda VALUES ('02', 'Dolares');
 
@@ -56,7 +60,7 @@ INSERT INTO Empleado VALUES ('0006', 'Cruz', 'Tarazona', 'Ricardo', 'Arequipa', 
 INSERT INTO Empleado VALUES ('0007', 'Molina', 'Guaico', 'Gustavo Stiven', 'Quito', 'Av. Ruminahui ESPE');
 INSERT INTO Empleado VALUES ('0008', 'Tituana', 'Moreno', 'Daniela Lissette', 'Quito', 'Av. Simon Bolivar');
 
--- Tabla: Usuario (Credenciales activas para pruebas en .NET y Java)
+-- Tabla: Usuario (Credenciales activas en AWS RDS for SQL Server)
 INSERT INTO Usuario VALUES ('9999', 'internet', 'internet', 'ACTIVO');
 INSERT INTO Usuario VALUES ('0001', 'MONSTER', 'MONSTER9', 'ACTIVO');
 INSERT INTO Usuario VALUES ('0002', 'cromero', 'chicho', 'ACTIVO');
@@ -100,7 +104,7 @@ INSERT INTO Cliente VALUES ('00006', 'MOLINA', 'GUAICO', 'GUSTAVO STIVEN', '1723
 INSERT INTO Cliente VALUES ('00007', 'TITUANA', 'MORENO', 'DANIELA LISSETTE', '17345678', 'QUITO', 'AV. SIMON BOLIVAR', '0987654321', 'dltituana@espe.edu.ec');
 INSERT INTO Cliente VALUES ('00008', 'CORONEL', 'CASTILLO', 'ERIC GUSTAVO', '06914897', 'LIMA', 'LOS OLIVOS', '996664457', 'gcoronelc@gmail.com');
 
--- Tabla: Cuenta (Todas en Dólares USD - código '02')
+-- Tabla: Cuenta (Todas en Dolares USD - codigo '02')
 INSERT INTO Cuenta VALUES ('00100001', '02', '001', '0001', '00001', 5000.00, '2024-01-15', 'ACTIVO', 4, '123456');
 INSERT INTO Cuenta VALUES ('00100002', '02', '001', '0001', '00002', 3500.50, '2024-01-20', 'ACTIVO', 3, '123456');
 INSERT INTO Cuenta VALUES ('00100003', '02', '002', '0002', '00003', 2500.00, '2024-02-01', 'ACTIVO', 2, '123456');
@@ -140,7 +144,8 @@ INSERT INTO Movimiento VALUES ('00200002', 2, '2024-03-06', '0001', '003', 2000.
 INSERT INTO Contador VALUES ('Moneda', 2, 2);
 INSERT INTO Contador VALUES ('TipoMovimiento', 10, 3);
 INSERT INTO Contador VALUES ('Sucursal', 7, 3);
-INSERT INTO Contador VALUES ('Empleado', 7, 4);
+INSERT INTO Contador VALUES ('Empleado', 10, 4);
 INSERT INTO Contador VALUES ('Asignado', 3, 6);
 INSERT INTO Contador VALUES ('Parametro', 2, 3);
 INSERT INTO Contador VALUES ('Cliente', 8, 5);
+GO

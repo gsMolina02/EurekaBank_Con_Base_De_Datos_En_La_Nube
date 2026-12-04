@@ -1,18 +1,18 @@
-using MySqlConnector;
+using Microsoft.Data.SqlClient;
 
 namespace WS_EuBank_RESTDOTNET_GR08.DB
 {
     /// <summary>
-    /// Clase de acceso a datos ADO.NET (MySqlConnector) hacia MySQL 8.0 en la nube (AWS RDS - Grupo 08 / NRC 36883).
+    /// Clase de acceso a datos ADO.NET (Microsoft.Data.SqlClient) hacia SQL Server en la nube (AWS RDS - Grupo 08 / NRC 36883).
     /// Prioridad de configuracion:
     /// 1) Variable de entorno EUREKABANK_AWS_CONNECTION_STRING (si esta definida)
     /// 2) Cadena ConnectionStrings:EurekaBankDB definida en appsettings.json
-    /// 3) Respaldo por defecto con TLS habilitado para AWS RDS
+    /// 3) Respaldo por defecto con TLS habilitado para AWS RDS for SQL Server
     /// </summary>
     public static class AccesoDB
     {
         private static readonly string DefaultConnectionString =
-            "Server=eurekabank-db.cz8wc8myqc2l.us-east-2.rds.amazonaws.com;Port=3306;Database=eurekabank;Uid=admin;Pwd=TU_PASSWORD_AWS_RDS;CharSet=utf8mb4;SslMode=Required;ConnectionTimeout=30;";
+            "Server=eurekabank-sqlserver.cz8wc8myqc2l.us-east-2.rds.amazonaws.com,1433;Database=eurekabank;User Id=admin;Password=TU_PASSWORD_AWS_RDS;Encrypt=True;TrustServerCertificate=True;Connection Timeout=30;";
 
         /// <summary>Cadena leida de appsettings.json (la asigna Program.cs al iniciar).</summary>
         public static string? ConfiguredConnectionString { get; set; }
@@ -35,7 +35,7 @@ namespace WS_EuBank_RESTDOTNET_GR08.DB
         {
             try
             {
-                return new MySqlConnectionStringBuilder(ObtenerConnectionString()).Server;
+                return new SqlConnectionStringBuilder(ObtenerConnectionString()).DataSource;
             }
             catch
             {
@@ -43,9 +43,9 @@ namespace WS_EuBank_RESTDOTNET_GR08.DB
             }
         }
 
-        public static async Task<MySqlConnection> ObtenerConexionAsync()
+        public static async Task<SqlConnection> ObtenerConexionAsync()
         {
-            var cn = new MySqlConnection(ObtenerConnectionString());
+            var cn = new SqlConnection(ObtenerConnectionString());
             try
             {
                 await cn.OpenAsync();
@@ -55,7 +55,7 @@ namespace WS_EuBank_RESTDOTNET_GR08.DB
             {
                 await cn.DisposeAsync();
                 throw new InvalidOperationException(
-                    $"ERROR, no se tiene acceso al servidor MySQL en AWS RDS ({ObtenerHost()}): {ex.Message}", ex);
+                    $"ERROR, no se tiene acceso al servidor SQL Server en AWS RDS ({ObtenerHost()}): {ex.Message}", ex);
             }
         }
     }

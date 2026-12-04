@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
+using System.Data.SqlClient;
 using System.Linq;
-using MySql.Data.MySqlClient;
 using WS_EuBank_SOAPDOTNET_GR08.DB;
 
 namespace WS_EuBank_SOAPDOTNET_GR08
@@ -14,6 +14,16 @@ namespace WS_EuBank_SOAPDOTNET_GR08
         private const string TipoTransferenciaSalida = "009";
         private const string TipoTransferenciaIngreso = "008";
 
+        private static string GetStr(SqlDataReader rd, string col)
+        {
+            int idx = rd.GetOrdinal(col);
+            return rd.IsDBNull(idx) ? null : rd.GetString(idx).Trim();
+        }
+
+        private static decimal GetDec(SqlDataReader rd, string col) => rd.GetDecimal(rd.GetOrdinal(col));
+        private static int GetInt(SqlDataReader rd, string col) => rd.GetInt32(rd.GetOrdinal(col));
+        private static DateTime GetDt(SqlDataReader rd, string col) => rd.GetDateTime(rd.GetOrdinal(col));
+
         public List<CuentaData> GetDatosCuentas()
         {
             var lista = new List<CuentaData>();
@@ -22,33 +32,33 @@ namespace WS_EuBank_SOAPDOTNET_GR08
                        m.vch_monedescripcion AS moneda,
                        c.dec_cuensaldo,
                        c.vch_cuenestado,
-                       CONCAT(cl.vch_clienombre, ' ', cl.vch_cliepaterno, ' ', cl.vch_cliematerno) AS nombre_cliente,
+                       LTRIM(RTRIM(CONCAT(cl.vch_clienombre, ' ', cl.vch_cliepaterno, ' ', cl.vch_cliematerno))) AS nombre_cliente,
                        cl.vch_clieemail,
                        cl.vch_clietelefono
                 FROM Cuenta c
                 INNER JOIN Cliente cl ON c.chr_cliecodigo = cl.chr_cliecodigo
                 INNER JOIN Moneda m ON c.chr_monecodigo = m.chr_monecodigo
-                ORDER BY c.chr_cuencodigo";
+                OPTION (LOOP JOIN)";
 
             using (var cn = ConexionBD.ObtenerConexion())
-            using (var cmd = new MySqlCommand(sql, cn))
+            using (var cmd = new SqlCommand(sql, cn))
             using (var rd = cmd.ExecuteReader())
             {
                 while (rd.Read())
                 {
                     lista.Add(new CuentaData
                     {
-                        Codigo = rd.GetString("chr_cuencodigo"),
-                        Moneda = rd.GetString("moneda"),
-                        Saldo = rd.GetDecimal("dec_cuensaldo"),
-                        Estado = rd.GetString("vch_cuenestado"),
-                        NombreCliente = rd.GetString("nombre_cliente"),
-                        EmailCliente = rd.IsDBNull(rd.GetOrdinal("vch_clieemail")) ? "" : rd.GetString("vch_clieemail"),
-                        TelefonoCliente = rd.IsDBNull(rd.GetOrdinal("vch_clietelefono")) ? "" : rd.GetString("vch_clietelefono")
+                        Codigo = GetStr(rd, "chr_cuencodigo"),
+                        Moneda = GetStr(rd, "moneda"),
+                        Saldo = GetDec(rd, "dec_cuensaldo"),
+                        Estado = GetStr(rd, "vch_cuenestado"),
+                        NombreCliente = GetStr(rd, "nombre_cliente"),
+                        EmailCliente = GetStr(rd, "vch_clieemail") ?? "",
+                        TelefonoCliente = GetStr(rd, "vch_clietelefono") ?? ""
                     });
                 }
             }
-            return lista;
+            return lista.OrderBy(c => c.Codigo).ToList();
         }
 
         public List<MovimientoData> GetMovimientos(string cuenta = null)
@@ -64,8 +74,11 @@ namespace WS_EuBank_SOAPDOTNET_GR08
                        m.chr_cuenreferencia,
                        m.chr_cuencodigo,
                        c.dec_cuensaldo,
-                       CONCAT(cl.vch_clienombre, ' ', cl.vch_cliepaterno, ' ', cl.vch_cliematerno) AS nombre_cliente,
-                       CONCAT(clref.vch_clienombre, ' ', clref.vch_cliepaterno, ' ', clref.vch_cliematerno) AS nombre_referencia
+                       LTRIM(RTRIM(CONCAT(cl.vch_clienombre, ' ', cl.vch_cliepaterno, ' ', cl.vch_cliematerno))) AS nombre_cliente,
+                       CASE
+                           WHEN clref.chr_cliecodigo IS NULL THEN NULL
+                           ELSE LTRIM(RTRIM(CONCAT(clref.vch_clienombre, ' ', clref.vch_cliepaterno, ' ', clref.vch_cliematerno)))
+                       END AS nombre_referencia
                 FROM Movimiento m
                 INNER JOIN Cuenta c ON m.chr_cuencodigo = c.chr_cuencodigo
                 INNER JOIN Cliente cl ON c.chr_cliecodigo = cl.chr_cliecodigo
@@ -78,10 +91,10 @@ namespace WS_EuBank_SOAPDOTNET_GR08
             {
                 sql += " WHERE m.chr_cuencodigo = @cuenta";
             }
-            sql += " ORDER BY m.dtt_movifecha ASC, m.int_movinumero ASC";
+            sql += " OPTION (LOOP JOIN)";
 
             using (var cn = ConexionBD.ObtenerConexion())
-            using (var cmd = new MySqlCommand(sql, cn))
+            using (var cmd = new SqlCommand(sql, cn))
             {
                 if (filtrar)
                 {
@@ -91,33 +104,33 @@ namespace WS_EuBank_SOAPDOTNET_GR08
                 {
                     while (rd.Read())
                     {
-                        string tipoCod = rd.GetString("chr_tipocodigo");
-                        string tipoDesc = rd.GetString("vch_tipodescripcion");
-                        string accion = rd.GetString("vch_tipoaccion");
-                        decimal imp = rd.GetDecimal("dec_moviimporte") * (accion == "INGRESO" ? 1m : -1m);
+                        string tipoCod = GetStr(rd, "chr_tipocodigo");
+                        string tipoDesc = GetStr(rd, "vch_tipodescripcion");
+                        string accion = GetStr(rd, "vch_tipoaccion");
+                        decimal imp = GetDec(rd, "dec_moviimporte") * (accion == "INGRESO" ? 1m : -1m);
 
-                        string refCuenta = rd.IsDBNull(rd.GetOrdinal("chr_cuenreferencia")) ? null : rd.GetString("chr_cuenreferencia");
-                        string nombreRef = rd.IsDBNull(rd.GetOrdinal("nombre_referencia")) ? null : rd.GetString("nombre_referencia");
+                        string refCuenta = GetStr(rd, "chr_cuenreferencia");
+                        string nombreRef = GetStr(rd, "nombre_referencia");
                         string referenciaFormateada = null;
                         if (!string.IsNullOrWhiteSpace(refCuenta))
                         {
                             string prefijo = tipoCod == "009" ? "Para: " : tipoCod == "008" ? "De: " : "Ref: ";
                             referenciaFormateada = !string.IsNullOrWhiteSpace(nombreRef)
-                                ? $"{prefijo}{nombreRef.Trim()} ({refCuenta.Trim()})"
-                                : $"{prefijo}{refCuenta.Trim()}";
+                                ? $"{prefijo}{nombreRef} ({refCuenta})"
+                                : $"{prefijo}{refCuenta}";
                         }
 
                         var md = new MovimientoData
                         {
-                            Numero = rd.GetInt32("int_movinumero"),
-                            Fecha = rd.GetDateTime("dtt_movifecha"),
+                            Numero = GetInt(rd, "int_movinumero"),
+                            Fecha = GetDt(rd, "dtt_movifecha"),
                             Tipo = tipoDesc,
                             Importe = imp,
                             Referencia = referenciaFormateada,
-                            CodigoCuenta = rd.GetString("chr_cuencodigo"),
-                            NombreCliente = rd.GetString("nombre_cliente")
+                            CodigoCuenta = GetStr(rd, "chr_cuencodigo"),
+                            NombreCliente = GetStr(rd, "nombre_cliente")
                         };
-                        rawItems.Add(Tuple.Create(md, rd.GetDecimal("dec_cuensaldo")));
+                        rawItems.Add(Tuple.Create(md, GetDec(rd, "dec_cuensaldo")));
                     }
                 }
             }
@@ -176,15 +189,15 @@ namespace WS_EuBank_SOAPDOTNET_GR08
                 {
                     decimal saldo;
                     int cont;
-                    const string qLock = "SELECT dec_cuensaldo, int_cuencontmov FROM Cuenta WHERE chr_cuencodigo = @c AND vch_cuenestado = 'ACTIVO' FOR UPDATE";
-                    using (var cmd = new MySqlCommand(qLock, cn, tx))
+                    const string qLock = "SELECT dec_cuensaldo, int_cuencontmov FROM Cuenta WITH (UPDLOCK, ROWLOCK) WHERE chr_cuencodigo = @c AND vch_cuenestado = 'ACTIVO'";
+                    using (var cmd = new SqlCommand(qLock, cn, tx))
                     {
-                        cmd.Parameters.AddWithValue("@c", cuenta);
+                        cmd.Parameters.AddWithValue("@c", cuenta.Trim());
                         using (var rd = cmd.ExecuteReader())
                         {
                             if (!rd.Read()) return false;
-                            saldo = rd.GetDecimal("dec_cuensaldo");
-                            cont = rd.GetInt32("int_cuencontmov");
+                            saldo = GetDec(rd, "dec_cuensaldo");
+                            cont = GetInt(rd, "int_cuencontmov");
                         }
                     }
 
@@ -192,19 +205,19 @@ namespace WS_EuBank_SOAPDOTNET_GR08
                     decimal nuevoSaldo = saldo + monto;
 
                     const string qUpd = "UPDATE Cuenta SET dec_cuensaldo = @s, int_cuencontmov = @n WHERE chr_cuencodigo = @c";
-                    using (var cmd = new MySqlCommand(qUpd, cn, tx))
+                    using (var cmd = new SqlCommand(qUpd, cn, tx))
                     {
                         cmd.Parameters.AddWithValue("@s", nuevoSaldo);
                         cmd.Parameters.AddWithValue("@n", nextNum);
-                        cmd.Parameters.AddWithValue("@c", cuenta);
+                        cmd.Parameters.AddWithValue("@c", cuenta.Trim());
                         cmd.ExecuteNonQuery();
                     }
 
                     const string qIns = @"INSERT INTO Movimiento(chr_cuencodigo, int_movinumero, dtt_movifecha, chr_emplcodigo, chr_tipocodigo, dec_moviimporte, chr_cuenreferencia)
-                                          VALUES (@c, @n, NOW(), @e, @t, @m, NULL)";
-                    using (var cmd = new MySqlCommand(qIns, cn, tx))
+                                          VALUES (@c, @n, GETDATE(), @e, @t, @m, NULL)";
+                    using (var cmd = new SqlCommand(qIns, cn, tx))
                     {
-                        cmd.Parameters.AddWithValue("@c", cuenta);
+                        cmd.Parameters.AddWithValue("@c", cuenta.Trim());
                         cmd.Parameters.AddWithValue("@n", nextNum);
                         cmd.Parameters.AddWithValue("@e", EmpleadoDefault);
                         cmd.Parameters.AddWithValue("@t", TipoDeposito);
@@ -232,15 +245,15 @@ namespace WS_EuBank_SOAPDOTNET_GR08
                 {
                     decimal saldo;
                     int cont;
-                    const string qLock = "SELECT dec_cuensaldo, int_cuencontmov FROM Cuenta WHERE chr_cuencodigo = @c AND vch_cuenestado = 'ACTIVO' FOR UPDATE";
-                    using (var cmd = new MySqlCommand(qLock, cn, tx))
+                    const string qLock = "SELECT dec_cuensaldo, int_cuencontmov FROM Cuenta WITH (UPDLOCK, ROWLOCK) WHERE chr_cuencodigo = @c AND vch_cuenestado = 'ACTIVO'";
+                    using (var cmd = new SqlCommand(qLock, cn, tx))
                     {
-                        cmd.Parameters.AddWithValue("@c", cuenta);
+                        cmd.Parameters.AddWithValue("@c", cuenta.Trim());
                         using (var rd = cmd.ExecuteReader())
                         {
                             if (!rd.Read()) return false;
-                            saldo = rd.GetDecimal("dec_cuensaldo");
-                            cont = rd.GetInt32("int_cuencontmov");
+                            saldo = GetDec(rd, "dec_cuensaldo");
+                            cont = GetInt(rd, "int_cuencontmov");
                         }
                     }
 
@@ -250,19 +263,19 @@ namespace WS_EuBank_SOAPDOTNET_GR08
                     decimal nuevoSaldo = saldo - monto;
 
                     const string qUpd = "UPDATE Cuenta SET dec_cuensaldo = @s, int_cuencontmov = @n WHERE chr_cuencodigo = @c";
-                    using (var cmd = new MySqlCommand(qUpd, cn, tx))
+                    using (var cmd = new SqlCommand(qUpd, cn, tx))
                     {
                         cmd.Parameters.AddWithValue("@s", nuevoSaldo);
                         cmd.Parameters.AddWithValue("@n", nextNum);
-                        cmd.Parameters.AddWithValue("@c", cuenta);
+                        cmd.Parameters.AddWithValue("@c", cuenta.Trim());
                         cmd.ExecuteNonQuery();
                     }
 
                     const string qIns = @"INSERT INTO Movimiento(chr_cuencodigo, int_movinumero, dtt_movifecha, chr_emplcodigo, chr_tipocodigo, dec_moviimporte, chr_cuenreferencia)
-                                          VALUES (@c, @n, NOW(), @e, @t, @m, NULL)";
-                    using (var cmd = new MySqlCommand(qIns, cn, tx))
+                                          VALUES (@c, @n, GETDATE(), @e, @t, @m, NULL)";
+                    using (var cmd = new SqlCommand(qIns, cn, tx))
                     {
-                        cmd.Parameters.AddWithValue("@c", cuenta);
+                        cmd.Parameters.AddWithValue("@c", cuenta.Trim());
                         cmd.Parameters.AddWithValue("@n", nextNum);
                         cmd.Parameters.AddWithValue("@e", EmpleadoDefault);
                         cmd.Parameters.AddWithValue("@t", TipoRetiro);
@@ -284,6 +297,8 @@ namespace WS_EuBank_SOAPDOTNET_GR08
         private bool Transferencia(string cuentaOrigen, string cuentaDestino, decimal monto, out string mensaje)
         {
             mensaje = null;
+            cuentaOrigen = (cuentaOrigen ?? "").Trim();
+            cuentaDestino = (cuentaDestino ?? "").Trim();
             if (cuentaOrigen == cuentaDestino)
             {
                 mensaje = "La cuenta de origen y destino no pueden ser iguales.";
@@ -297,10 +312,9 @@ namespace WS_EuBank_SOAPDOTNET_GR08
                 {
                     decimal saldoOri, saldoDest;
                     int contOri, contDest;
-                    string moneOri, moneDest;
-                    const string qLock = "SELECT dec_cuensaldo, int_cuencontmov, chr_monecodigo FROM Cuenta WHERE chr_cuencodigo = @c AND vch_cuenestado = 'ACTIVO' FOR UPDATE";
+                    const string qLock = "SELECT dec_cuensaldo, int_cuencontmov, chr_monecodigo FROM Cuenta WITH (UPDLOCK, ROWLOCK) WHERE chr_cuencodigo = @c AND vch_cuenestado = 'ACTIVO'";
 
-                    using (var cmd = new MySqlCommand(qLock, cn, tx))
+                    using (var cmd = new SqlCommand(qLock, cn, tx))
                     {
                         cmd.Parameters.AddWithValue("@c", cuentaOrigen);
                         using (var rd = cmd.ExecuteReader())
@@ -310,9 +324,8 @@ namespace WS_EuBank_SOAPDOTNET_GR08
                                 mensaje = "Cuenta origen no encontrada o inactiva.";
                                 return false;
                             }
-                            saldoOri = rd.GetDecimal("dec_cuensaldo");
-                            contOri = rd.GetInt32("int_cuencontmov");
-                            moneOri = rd.GetString("chr_monecodigo");
+                            saldoOri = GetDec(rd, "dec_cuensaldo");
+                            contOri = GetInt(rd, "int_cuencontmov");
                         }
                     }
                     if (saldoOri < monto)
@@ -321,7 +334,7 @@ namespace WS_EuBank_SOAPDOTNET_GR08
                         return false;
                     }
 
-                    using (var cmd = new MySqlCommand(qLock, cn, tx))
+                    using (var cmd = new SqlCommand(qLock, cn, tx))
                     {
                         cmd.Parameters.AddWithValue("@c", cuentaDestino);
                         using (var rd = cmd.ExecuteReader())
@@ -331,28 +344,26 @@ namespace WS_EuBank_SOAPDOTNET_GR08
                                 mensaje = "Cuenta destino no encontrada o inactiva.";
                                 return false;
                             }
-                            saldoDest = rd.GetDecimal("dec_cuensaldo");
-                            contDest = rd.GetInt32("int_cuencontmov");
-                            moneDest = rd.GetString("chr_monecodigo");
+                            saldoDest = GetDec(rd, "dec_cuensaldo");
+                            contDest = GetInt(rd, "int_cuencontmov");
                         }
                     }
 
                     // Todas las cuentas operan en Dólares Estadounidenses (USD $) sin conversión
                     decimal montoDestino = monto;
-                    string detalleConversion = "";
 
                     int nextOri = contOri + 1;
                     int nextDest = contDest + 1;
 
                     const string qUpd = "UPDATE Cuenta SET dec_cuensaldo = @s, int_cuencontmov = @n WHERE chr_cuencodigo = @c";
-                    using (var cmd = new MySqlCommand(qUpd, cn, tx))
+                    using (var cmd = new SqlCommand(qUpd, cn, tx))
                     {
                         cmd.Parameters.AddWithValue("@s", saldoOri - monto);
                         cmd.Parameters.AddWithValue("@n", nextOri);
                         cmd.Parameters.AddWithValue("@c", cuentaOrigen);
                         cmd.ExecuteNonQuery();
                     }
-                    using (var cmd = new MySqlCommand(qUpd, cn, tx))
+                    using (var cmd = new SqlCommand(qUpd, cn, tx))
                     {
                         cmd.Parameters.AddWithValue("@s", saldoDest + montoDestino);
                         cmd.Parameters.AddWithValue("@n", nextDest);
@@ -361,8 +372,8 @@ namespace WS_EuBank_SOAPDOTNET_GR08
                     }
 
                     const string qIns = @"INSERT INTO Movimiento(chr_cuencodigo, int_movinumero, dtt_movifecha, chr_emplcodigo, chr_tipocodigo, dec_moviimporte, chr_cuenreferencia)
-                                          VALUES (@c, @n, NOW(), @e, @t, @m, @r)";
-                    using (var cmd = new MySqlCommand(qIns, cn, tx))
+                                          VALUES (@c, @n, GETDATE(), @e, @t, @m, @r)";
+                    using (var cmd = new SqlCommand(qIns, cn, tx))
                     {
                         cmd.Parameters.AddWithValue("@c", cuentaOrigen);
                         cmd.Parameters.AddWithValue("@n", nextOri);
@@ -372,7 +383,7 @@ namespace WS_EuBank_SOAPDOTNET_GR08
                         cmd.Parameters.AddWithValue("@r", cuentaDestino);
                         cmd.ExecuteNonQuery();
                     }
-                    using (var cmd = new MySqlCommand(qIns, cn, tx))
+                    using (var cmd = new SqlCommand(qIns, cn, tx))
                     {
                         cmd.Parameters.AddWithValue("@c", cuentaDestino);
                         cmd.Parameters.AddWithValue("@n", nextDest);
@@ -384,7 +395,7 @@ namespace WS_EuBank_SOAPDOTNET_GR08
                     }
 
                     tx.Commit();
-                    mensaje = $"Transferencia realizada exitosamente.{detalleConversion}";
+                    mensaje = "Transferencia realizada exitosamente.";
                     return true;
                 }
                 catch (Exception ex)
