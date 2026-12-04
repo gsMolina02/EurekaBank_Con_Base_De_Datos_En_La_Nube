@@ -6,7 +6,7 @@ set "ROOT=%~dp0"
 :menu
 cls
 echo ============================================================================
-echo   EUREKABANK RESTFUL .NET + AWS RDS MySQL - PANEL PRINCIPAL (GRUPO 08)
+echo   EUREKABANK RESTFUL .NET + AWS RDS SQL SERVER - PANEL PRINCIPAL (GRUPO 08)
 echo ============================================================================
 echo.
 echo   [0] SERVIDOR   : Iniciar API REST ASP.NET Core :5000 -^> AWS RDS (04. Servidor)
@@ -18,7 +18,7 @@ echo   [5] FIREWALL   : Desbloquear Puertos LAN para otra Laptop (04. Servidor)
 echo   [6] CELULAR    : Conectar Celular Inalambrico Wi-Fi (04. CLIEMOV)
 echo   [7] TUNEL      : Iniciar Puente Cloudflare con Web (04. Servidor)
 echo   [8] CONFIG IP  : Cambiar IP / URL del Servidor en los 4 clientes
-echo   [A] AWS RDS    : Configurar Endpoint y Credenciales de AWS RDS MySQL
+echo   [A] AWS RDS    : Configurar Endpoint y Credenciales de AWS RDS SQL Server
 echo   [9] Salir
 echo.
 set /p op="Seleccione una opcion (0-9, A): "

@@ -4,7 +4,7 @@ using WS_EuBank_RESTDOTNET_GR08.Services;
 
 // ============================================================================
 //  WS_EuBank_RESTDOTNET_GR08 - Servicio Web RESTful EurekaBank (ASP.NET Core Web API)
-//  Kestrel en el puerto 5000 -> MySQL 8.0 (AWS RDS)
+//  Kestrel en el puerto 5000 -> Microsoft SQL Server 2019 Express (AWS RDS)
 //  Grupo 08 (Gustavo Molina / Daniela Tituaña) - NRC 36883 - PAO 202651
 // ============================================================================
 

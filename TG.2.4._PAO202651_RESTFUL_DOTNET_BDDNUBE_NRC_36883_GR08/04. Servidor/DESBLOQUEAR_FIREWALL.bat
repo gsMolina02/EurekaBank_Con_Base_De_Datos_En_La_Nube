@@ -44,9 +44,9 @@ netsh advfirewall firewall delete rule name="EurekaBank_REST_5000" >nul 2>&1
 netsh advfirewall firewall add rule name="EurekaBank_REST_5000" dir=in action=allow protocol=TCP localport=5000 profile=any >nul 2>&1
 netsh advfirewall firewall delete rule name="EurekaBank_CLIWEB_5250" >nul 2>&1
 netsh advfirewall firewall add rule name="EurekaBank_CLIWEB_5250" dir=in action=allow protocol=TCP localport=5250 profile=any >nul 2>&1
-netsh advfirewall firewall delete rule name="EurekaBank_MySQL_3306" >nul 2>&1
-netsh advfirewall firewall add rule name="EurekaBank_MySQL_3306" dir=in action=allow protocol=TCP localport=3306 profile=any >nul 2>&1
-echo       [OK] Puertos 5000 (API REST), 5250 (Web) y 3306 (MySQL) habilitados.
+netsh advfirewall firewall delete rule name="EurekaBank_SQLServer_1433" >nul 2>&1
+netsh advfirewall firewall add rule name="EurekaBank_SQLServer_1433" dir=in action=allow protocol=TCP localport=1433 profile=any >nul 2>&1
+echo       [OK] Puertos 5000 (API REST), 5250 (Web) y 1433 (SQL Server) habilitados.
 echo.
 
 echo [3/3] Configurando clientes locales...
