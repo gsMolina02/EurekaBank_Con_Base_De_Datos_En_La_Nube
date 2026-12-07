@@ -12,6 +12,14 @@ builder.Services.AddControllersWithViews();
 // Singleton: un unico HttpClient reutilizado para todas las peticiones a la API REST
 builder.Services.AddSingleton<IEurekaBankRestService, EurekaBankRestService>();
 
+// MASHUP: cliente de /api/mashup, Frankfurter (tipos de cambio) y QRCoder (imagen del QR)
+builder.Services.AddHttpClient<CLIWEB_EuBank_RESTDOTNET_GR08.Services.Mashup.MashupApiClient>();
+builder.Services.AddHttpClient<CLIWEB_EuBank_RESTDOTNET_GR08.Services.Mashup.TipoCambioService>();
+builder.Services.AddSingleton<CLIWEB_EuBank_RESTDOTNET_GR08.Services.Mashup.QRGeneratorService>();
+// Importes de formularios MASHUP: <input type="number"> envia "25.50" (cultura invariante)
+builder.Services.Configure<Microsoft.AspNetCore.Mvc.MvcOptions>(o =>
+    o.ModelBinderProviders.Insert(0, new CLIWEB_EuBank_RESTDOTNET_GR08.Filters.DecimalInvarianteModelBinderProvider()));
+
 builder.Services.AddCors(options =>
 {
     options.AddPolicy("AllowAll", policy => policy.AllowAnyOrigin().AllowAnyMethod().AllowAnyHeader());

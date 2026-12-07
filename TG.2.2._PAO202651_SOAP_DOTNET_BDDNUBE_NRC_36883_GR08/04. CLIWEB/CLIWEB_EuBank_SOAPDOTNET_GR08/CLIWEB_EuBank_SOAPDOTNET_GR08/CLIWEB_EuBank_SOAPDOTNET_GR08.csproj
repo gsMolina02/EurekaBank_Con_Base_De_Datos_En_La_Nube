@@ -17,6 +17,8 @@
     <PackageReference Include="System.ServiceModel.Http" Version="4.10.*" />
     <PackageReference Include="System.ServiceModel.NetTcp" Version="4.10.*" />
     <PackageReference Include="System.ServiceModel.Security" Version="4.10.*" />
+    <!-- MASHUP: imagen PNG del QR dinamico -->
+    <PackageReference Include="QRCoder" Version="1.9.0" />
   </ItemGroup>
 
 </Project>

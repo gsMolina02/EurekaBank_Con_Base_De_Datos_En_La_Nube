@@ -6,6 +6,13 @@ var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddControllersWithViews();
 builder.Services.AddScoped<IEurekaBankSoapService, EurekaBankSoapService>();
 
+// MASHUP: servicio SOAP MashupService (pagos QR, establecimientos, agencias), tipos de cambio y QR
+builder.Services.AddScoped<CLIWEB_EuBank_SOAPDOTNET_GR08.Services.Mashup.MashupApiClient>();
+builder.Services.AddHttpClient<CLIWEB_EuBank_SOAPDOTNET_GR08.Services.Mashup.TipoCambioService>();
+builder.Services.AddSingleton<CLIWEB_EuBank_SOAPDOTNET_GR08.Services.Mashup.QRGeneratorService>();
+builder.Services.Configure<Microsoft.AspNetCore.Mvc.MvcOptions>(o =>
+    o.ModelBinderProviders.Insert(0, new CLIWEB_EuBank_SOAPDOTNET_GR08.Filters.DecimalInvarianteModelBinderProvider()));
+
 // Agregar CORS
 builder.Services.AddCors(options =>
 {

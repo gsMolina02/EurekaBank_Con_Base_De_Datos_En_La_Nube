@@ -1,0 +1,93 @@
+@model CLIWEB_EuBank_SOAPDOTNET_GR08.Models.Mashup.ConversionViewModel
+@using CLIWEB_EuBank_SOAPDOTNET_GR08.Services.Mashup
+@{
+    ViewData["Title"] = "Conversión de divisas";
+    string campo = "mt-1 w-full rounded-lg border border-gray-300 px-3 py-2 focus:ring-2 focus:ring-purple-500";
+}
+<div class="max-w-2xl mx-auto bg-white rounded-2xl shadow-lg border border-gray-200 p-6">
+    <h2 class="text-2xl font-bold text-gray-900">💱 Conversión de divisas - EurekaBank</h2>
+    <p class="text-sm text-gray-600 mt-1">
+        Consulte el equivalente de su saldo o de una cantidad en otra moneda con la cotización de
+        <a href="https://frankfurter.dev" target="_blank" rel="noopener" class="text-purple-700 hover:underline">Frankfurter API</a>.
+    </p>
+
+    <form asp-action="Convertir" method="post" class="mt-5 grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div class="md:col-span-2">
+            <label class="block text-sm font-semibold text-gray-700" for="cuenta">Saldo de la cuenta</label>
+            <select name="cuenta" id="cuenta" class="@campo">
+                <option value="">-- Ingresar una cantidad --</option>
+                @foreach (var c in Model.Cuentas)
+                {
+                    <option value="@c.Cuenta" selected="@(c.Cuenta == Model.Cuenta)">@c.Cuenta - Saldo $ @c.Saldo.ToString("N2") USD</option>
+                }
+            </select>
+        </div>
+        <div class="md:col-span-2" id="bloqueCantidad">
+            <label class="block text-sm font-semibold text-gray-700" for="cantidad">Cantidad</label>
+            <input type="number" name="cantidad" id="cantidad" min="0.01" step="0.01" class="@campo"
+                   value="@(string.IsNullOrEmpty(Model.Cuenta) && Model.Cantidad.HasValue ? Model.Cantidad.Value.ToString("0.00", System.Globalization.CultureInfo.InvariantCulture) : "")" />
+        </div>
+        <div>
+            <label class="block text-sm font-semibold text-gray-700" for="origen">Moneda de origen</label>
+            <select name="origen" id="origen" class="@campo">
+                @foreach (var m in TipoCambioService.Monedas)
+                {
+                    <option value="@m" selected="@(m == Model.Origen)">@m</option>
+                }
+            </select>
+        </div>
+        <div>
+            <label class="block text-sm font-semibold text-gray-700" for="destino">Moneda de destino</label>
+            <select name="destino" id="destino" class="@campo">
+                @foreach (var m in TipoCambioService.Monedas)
+                {
+                    <option value="@m" selected="@(m == Model.Destino)">@m</option>
+                }
+            </select>
+        </div>
+        <div class="md:col-span-2">
+            <button type="submit" class="px-5 py-2 rounded-lg bg-purple-600 text-white font-semibold hover:bg-purple-700">Convertir</button>
+        </div>
+    </form>
+
+    @if (Model.Resultado.HasValue)
+    {
+        <div class="mt-5 rounded-xl bg-emerald-50 border border-emerald-200 p-4" id="resultado-conversion">
+            <h4 class="font-bold text-emerald-800">Resultado de la conversión</h4>
+            <p class="text-2xl font-black text-emerald-900 mt-1">
+                @Model.Cantidad!.Value.ToString("N2") @Model.Origen = @Model.Resultado.Value.ToString("N2") @Model.Destino
+            </p>
+            <p class="text-sm text-emerald-800 mt-1">Tasa 1 @Model.Origen = @Model.Tasa!.Value.ToString("0.######") @Model.Destino (fecha @Model.FechaTasa)</p>
+            @if (!string.IsNullOrEmpty(Model.Cuenta))
+            {
+                <p class="text-sm text-emerald-800">Saldo de la cuenta @Model.Cuenta.</p>
+            }
+        </div>
+    }
+    @if (!string.IsNullOrEmpty(Model.Error))
+    {
+        <div class="mt-5 rounded-lg bg-red-50 border border-red-200 px-4 py-3 text-red-800">@Model.Error</div>
+    }
+    <p class="mt-5 text-xs text-gray-500">
+        La conversión es informativa y no constituye una operación cambiaria del banco: no modifica saldos ni registra movimientos.
+        El dólar estadounidense es la moneda de las cuentas en Ecuador.
+    </p>
+</div>
+
+@section Scripts {
+    <script>
+        // Con una cuenta seleccionada se convierte su saldo (en USD) y no se usa la cantidad.
+        const cuenta = document.getElementById("cuenta");
+        function sincronizar() {
+            const usarSaldo = cuenta.value !== "";
+            document.getElementById("bloqueCantidad").style.display = usarSaldo ? "none" : "";
+            document.getElementById("cantidad").required = !usarSaldo;
+            if (usarSaldo) document.getElementById("origen").value = "USD";
+            document.getElementById("origen").disabled = usarSaldo;
+        }
+        cuenta.addEventListener("change", sincronizar);
+        sincronizar();
+        // Un <select> deshabilitado no se envía: se habilita al enviar.
+        cuenta.form.addEventListener("submit", () => document.getElementById("origen").disabled = false);
+    </script>
+}

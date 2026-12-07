@@ -1,0 +1,28 @@
+@model CLIWEB_EuBank_SOAPDOTNET_GR08.Models.Mashup.PerfilDto?
+@{
+    string enlace = "block px-4 py-2 text-sm text-gray-700 hover:bg-purple-50 hover:text-purple-700";
+}
+<details class="relative inline-flex items-center" id="menu-mashup">
+    <summary class="list-none cursor-pointer border-transparent text-gray-700 hover:text-purple-700 inline-flex items-center px-1 pt-1 border-b-2 text-sm font-semibold select-none">
+        🌐 MASHUP <span class="ml-1 text-xs">▾</span>
+    </summary>
+    <div class="absolute left-0 top-12 z-50 w-64 bg-white rounded-xl shadow-xl border border-gray-200 py-2">
+        <a class="@enlace" asp-controller="Divisas" asp-action="Index">💱 Conversión de divisas</a>
+        <a class="@enlace" asp-controller="Agencias" asp-action="Index">📍 Encuentra tu agencia</a>
+        @if (Model?.EsCliente == true)
+        {
+            <div class="border-t border-gray-100 my-1"></div>
+            <span class="block px-4 pt-1 text-[11px] uppercase tracking-wider text-gray-400 font-semibold">Cliente</span>
+            <a class="@enlace" asp-controller="PagosQR" asp-action="Escanear">📷 Pagar con QR</a>
+            <a class="@enlace" asp-controller="PagosQR" asp-action="Historial">🧾 Mis pagos QR</a>
+        }
+        @if (Model?.EsAdministrador == true)
+        {
+            <div class="border-t border-gray-100 my-1"></div>
+            <span class="block px-4 pt-1 text-[11px] uppercase tracking-wider text-gray-400 font-semibold">Establecimiento (Administrador)</span>
+            <a class="@enlace" asp-controller="PagosQR" asp-action="Crear">🔳 Generar QR de cobro</a>
+            <a class="@enlace" asp-controller="PagosQR" asp-action="Solicitudes">📋 Solicitudes de pago QR</a>
+            <a class="@enlace" asp-controller="Establecimientos" asp-action="Index">🏪 Establecimientos</a>
+        }
+    </div>
+</details>

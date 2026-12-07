@@ -883,6 +883,11 @@
 
         function obtenerBadgeTipo(tipo) {
             const t = (tipo || '').toLowerCase();
+            // MASHUP: pagos con QR dinámico (tipos 011 Pago QR - Salida / 012 Pago QR - Ingreso)
+            if (t.includes('pago qr')) {
+                const ingresoQR = t.includes('ingreso');
+                return `<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold ${ingresoQR ? 'bg-teal-100 text-teal-800' : 'bg-pink-100 text-pink-800'}">Pago QR (${ingresoQR ? 'Ingreso' : 'Salida'})</span>`;
+            }
             if (t.includes('ingreso') || t.includes('entrada')) {
                 return '<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800">Transferencia (Entrada)</span>';
             }

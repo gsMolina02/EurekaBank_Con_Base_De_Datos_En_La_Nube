@@ -1,0 +1,58 @@
+@model CLIWEB_EuBank_SOAPDOTNET_GR08.Models.Mashup.ConfirmarPagoViewModel
+@{
+    ViewData["Title"] = "Confirmar pago";
+    var s = Model.Solicitud;
+}
+<div class="max-w-md mx-auto bg-white rounded-2xl shadow-lg border border-gray-200 overflow-hidden">
+    <div class="bg-gradient-to-r from-purple-700 to-indigo-700 text-white p-5 text-center">
+        <p class="text-xs uppercase tracking-wider text-purple-200">Confirmar pago QR</p>
+        <h2 class="text-xl font-bold mt-1">@s.NombreComercial</h2>
+        <p class="text-4xl font-black mt-2">$ @s.Importe.ToString("N2")</p>
+        <p class="text-sm text-purple-200">Moneda: @s.Moneda</p>
+    </div>
+    <div class="p-5">
+        @if (!string.IsNullOrEmpty(s.Descripcion))
+        {
+            <p class="text-gray-700"><strong>Concepto:</strong> @s.Descripcion</p>
+        }
+        <p class="text-gray-700 text-sm mt-1"><strong>Vence:</strong> @s.FechaExpiracionUtc.ToLocalTime().ToString("dd/MM/yyyy HH:mm:ss")</p>
+
+        @if (Model.Cuentas.Count == 0)
+        {
+            <div class="mt-4 rounded-lg bg-red-50 border border-red-200 px-4 py-3 text-red-800 text-sm">No tiene cuentas activas para realizar el pago.</div>
+        }
+        else
+        {
+            <form asp-action="Confirmar" method="post" class="mt-4 space-y-4" id="formPago">
+                @* El importe NO se envía: el servidor usa el de la solicitud. *@
+                <input type="hidden" name="token" value="@s.Token" />
+                <input type="hidden" name="idempotencyKey" value="@Model.IdempotencyKey" />
+
+                <div>
+                    <label class="block text-sm font-semibold text-gray-700" for="idCuentaOrigen">Cuenta de origen</label>
+                    <select name="idCuentaOrigen" id="idCuentaOrigen" class="mt-1 w-full rounded-lg border border-gray-300 px-3 py-2" required>
+                        @foreach (var c in Model.Cuentas)
+                        {
+                            <option value="@c.Cuenta">@c.Cuenta - Saldo $ @c.Saldo.ToString("N2")</option>
+                        }
+                    </select>
+                </div>
+
+                <button type="submit" id="btnConfirmar" class="w-full px-5 py-3 rounded-lg bg-emerald-600 text-white font-bold hover:bg-emerald-700">Confirmar pago</button>
+                <a asp-action="Escanear" class="block text-center text-sm text-gray-600 hover:underline">Cancelar</a>
+            </form>
+        }
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        // Evita el doble clic; aun así, un reenvío usa la misma clave de idempotencia y no genera otro débito.
+        const f = document.getElementById("formPago");
+        if (f) f.addEventListener("submit", () => {
+            const b = document.getElementById("btnConfirmar");
+            b.disabled = true;
+            b.textContent = "Procesando...";
+        });
+    </script>
+}

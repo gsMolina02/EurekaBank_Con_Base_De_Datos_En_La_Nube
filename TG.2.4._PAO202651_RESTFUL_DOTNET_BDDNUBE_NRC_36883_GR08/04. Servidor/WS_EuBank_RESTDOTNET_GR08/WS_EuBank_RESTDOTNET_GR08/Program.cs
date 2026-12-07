@@ -1,6 +1,9 @@
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
+using WS_EuBank_RESTDOTNET_GR08.Data;
 using WS_EuBank_RESTDOTNET_GR08.DB;
 using WS_EuBank_RESTDOTNET_GR08.Services;
+using WS_EuBank_RESTDOTNET_GR08.Services.Mashup;
 
 // ============================================================================
 //  WS_EuBank_RESTDOTNET_GR08 - Servicio Web RESTful EurekaBank (ASP.NET Core Web API)
@@ -29,6 +32,16 @@ builder.Services.AddControllers()
 
 builder.Services.AddScoped<EurekaService>();
 
+// MASHUP (pagos QR y agencias): Entity Framework Core con el proveedor Microsoft.EntityFrameworkCore.SqlServer.
+// Misma cadena de conexion que AccesoDB (variable EUREKABANK_AWS_CONNECTION_STRING -> appsettings -> respaldo).
+builder.Services.AddDbContext<EurekaBankContext>(options =>
+    options.UseSqlServer(AccesoDB.ObtenerConnectionString()));
+builder.Services.AddScoped<PerfilService>();
+builder.Services.AddScoped<EstablecimientoService>();
+builder.Services.AddScoped<SolicitudQRService>();
+builder.Services.AddScoped<PagoQRService>();
+builder.Services.AddScoped<AgenciaService>();
+
 builder.Services.AddCors(o => o.AddDefaultPolicy(p => p.AllowAnyOrigin().AllowAnyHeader().AllowAnyMethod()));
 
 var app = builder.Build();
@@ -50,6 +63,22 @@ app.MapGet("/", () => Results.Ok(new
         "POST /api/coreBancario/deposito",
         "POST /api/coreBancario/retiro",
         "POST /api/coreBancario/transferencia"
+    },
+    mashup = new[]
+    {
+        "GET  /api/mashup/perfil/{usuario}",
+        "GET  /api/mashup/cuentas/{usuario}",
+        "GET  /api/mashup/establecimientos?usuario=",
+        "POST /api/mashup/establecimientos",
+        "PUT  /api/mashup/establecimientos/{id}/estado",
+        "POST /api/mashup/solicitudes",
+        "GET  /api/mashup/solicitudes?usuario=",
+        "GET  /api/mashup/solicitudes/{token}?usuario=",
+        "POST /api/mashup/solicitudes/{token}/cancelacion",
+        "POST /api/mashup/pagos",
+        "GET  /api/mashup/pagos/{referencia}?usuario=",
+        "GET  /api/mashup/pagos?usuario=&cuenta=",
+        "GET  /api/mashup/agencias"
     }
 }));
 

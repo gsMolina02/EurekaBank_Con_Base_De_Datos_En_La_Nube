@@ -1,0 +1,54 @@
+@model List<CLIWEB_EuBank_RESTDOTNET_GR08.Models.Mashup.ComprobanteDto>
+@{
+    ViewData["Title"] = "Mis pagos QR";
+    var cuentas = ViewBag.Cuentas as List<CLIWEB_EuBank_RESTDOTNET_GR08.Models.Mashup.CuentaClienteDto>
+                  ?? new List<CLIWEB_EuBank_RESTDOTNET_GR08.Models.Mashup.CuentaClienteDto>();
+    string? seleccionada = ViewBag.Cuenta as string;
+}
+<div class="bg-white rounded-2xl shadow-lg border border-gray-200 p-6">
+    <div class="flex flex-wrap items-center justify-between gap-3">
+        <h2 class="text-2xl font-bold text-gray-900">🧾 Historial de pagos QR</h2>
+        <form method="get" asp-action="Historial" class="flex items-center gap-2 text-sm">
+            <label for="cuenta" class="text-gray-600">Cuenta</label>
+            <select name="cuenta" id="cuenta" class="rounded-lg border border-gray-300 px-3 py-1.5" onchange="this.form.submit()">
+                <option value="">Todas</option>
+                @foreach (var c in cuentas)
+                {
+                    <option value="@c.Cuenta" selected="@(c.Cuenta == seleccionada)">@c.Cuenta</option>
+                }
+            </select>
+        </form>
+    </div>
+
+    <div class="overflow-x-auto mt-4">
+        <table class="min-w-full text-sm">
+            <thead class="bg-gray-800 text-white">
+                <tr>
+                    <th class="px-3 py-2 text-left">Fecha</th>
+                    <th class="px-3 py-2 text-left">Establecimiento</th>
+                    <th class="px-3 py-2 text-right">Importe</th>
+                    <th class="px-3 py-2 text-left">Cuenta</th>
+                    <th class="px-3 py-2 text-left">Referencia</th>
+                    <th class="px-3 py-2 text-left">Estado</th>
+                </tr>
+            </thead>
+            <tbody class="divide-y divide-gray-100">
+                @if (Model.Count == 0)
+                {
+                    <tr><td colspan="6" class="px-3 py-6 text-center text-gray-500">Aún no registra pagos QR.</td></tr>
+                }
+                @foreach (var p in Model)
+                {
+                    <tr class="hover:bg-gray-50">
+                        <td class="px-3 py-2 whitespace-nowrap">@p.FechaPagoUtc.ToLocalTime().ToString("dd/MM/yyyy HH:mm")</td>
+                        <td class="px-3 py-2">@p.NombreComercial</td>
+                        <td class="px-3 py-2 text-right font-semibold">$ @p.Importe.ToString("N2")</td>
+                        <td class="px-3 py-2 font-mono">@p.CuentaOrigen</td>
+                        <td class="px-3 py-2 font-mono text-xs"><a asp-action="Comprobante" asp-route-referencia="@p.Referencia" class="text-purple-700 hover:underline">@p.Referencia.ToString()[..8]…</a></td>
+                        <td class="px-3 py-2"><span class="px-2 py-0.5 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800">@p.Estado</span></td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
