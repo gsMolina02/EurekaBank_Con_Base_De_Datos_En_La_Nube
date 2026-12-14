@@ -5,6 +5,8 @@ import ec.edu.monster.vista.MovimientoView;
 import ec.edu.monster.vista.RetiroView;
 import ec.edu.monster.vista.TransferenciaView;
 import ec.edu.monster.vista.DepositoView;
+import ec.edu.monster.vista.ServidorVista;
+import ec.edu.monster.ws.ServidorUsuario;
 import java.util.Scanner;
 
 /**
@@ -29,6 +31,13 @@ public class RestClienteConsola {
         System.out.println("====================================================");
         System.out.println("   EUREKABANK - CLIENTE DE CONSOLA RESTFUL (GR08)   ");
         System.out.println("====================================================");
+
+        // Opcion "Cambiar servidor" antes de iniciar sesion (IP del equipo servidor en la red local)
+        if (!menuInicio()) {
+            System.out.println("Saliendo del sistema EurekaBank. ¡Hasta luego!");
+            scanner.close();
+            return;
+        }
 
         // Proceso de login
         while (!autenticado) {
@@ -80,6 +89,31 @@ public class RestClienteConsola {
         }
 
         scanner.close();
+    }
+
+    /** Menu previo al login: iniciar sesion o cambiar el servidor. Devuelve false para salir. */
+    private static boolean menuInicio() {
+        while (true) {
+            System.out.println();
+            System.out.println("1. Iniciar sesión");
+            System.out.println("2. Cambiar servidor (actual: " + ServidorUsuario.servidorActual() + ")");
+            System.out.println("3. Salir");
+            System.out.print("Seleccione una opción: ");
+            if (!scanner.hasNextLine()) {
+                return false;
+            }
+            String op = scanner.nextLine().trim();
+            if (op.equals("1")) {
+                System.out.println();
+                return true;
+            } else if (op.equals("2")) {
+                new ServidorVista(scanner).ejecutar();
+            } else if (op.equals("3")) {
+                return false;
+            } else {
+                System.out.println("Opción no válida. Elija 1, 2 o 3.");
+            }
+        }
     }
 
     private static void mostrarMenu() {

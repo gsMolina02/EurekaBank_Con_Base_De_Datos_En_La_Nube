@@ -49,11 +49,40 @@ Las operaciones se ejecutan en una transacción ACID (`WITH (UPDLOCK, ROWLOCK)`,
 
 ## Configuración de los clientes
 
-- Los clientes de consola y escritorio leen la URL del servidor desde `servidor_ip.txt` (por defecto `http://localhost:5000`). La variable de entorno `EUREKABANK_API_URL` tiene prioridad.
-- `CAMBIAR_IP_SERVIDOR.bat <IP o URL>` (opción `[8]`) actualiza los 4 clientes: `servidor_ip.txt`, `appsettings.json` del portal web y la URL por defecto de la app móvil.
-- El portal web (puerto `5250`) reenvía `/api/coreBancario` a la API (`RestServices:ProxyTarget`). Por eso una sola URL pública del túnel Cloudflare (opción `[7]`) sirve para la web, la app móvil y los clientes de otra laptop.
-- Para usar el servidor desde otra laptop de la red local, ejecuta `04. Servidor/DESBLOQUEAR_FIREWALL.bat` como administrador (abre los puertos 5000, 5250 y 1433).
+La dirección del servidor se guarda **por usuario de Windows**, fuera del repositorio, en `%APPDATA%\EurekaBankGR08\`. Así cada laptop tiene su propia configuración y `git pull` no la cambia.
+
+| Archivo en `%APPDATA%\EurekaBankGR08\` | Lo usa | Lo escribe |
+|---|---|---|
+| `servidor_TG24_REST_DOTNET.txt` | Consola y escritorio | "Cambiar servidor" o `CAMBIAR_IP_SERVIDOR.bat` (opción `[8]`) |
+| `portal_TG24_REST_DOTNET.json` | Portal web (puerto `5250`): a qué API reenvía | `CAMBIAR_IP_SERVIDOR.bat` (opción `[8]`) |
+
+- **Prioridad en consola y escritorio:** variable de entorno `EUREKABANK_API_URL` → IP guardada en `%APPDATA%` → `servidor_ip.txt` del proyecto → `http://localhost:5000`.
+- **Cambiar servidor:** la consola muestra el menú *1. Iniciar sesión / 2. Cambiar servidor / 3. Salir* antes del login; el escritorio tiene el enlace **⚙ Cambiar servidor** debajo del botón *Ingresar*. Los dos muestran el servidor actual y su origen, piden la IP (por ejemplo `192.168.100.10`), la validan, prueban la conexión (`GET /api/coreBancario/cuentas`) y la guardan. Con solo la IP se usa el puerto `5000`. También aceptan `IP:puerto` o una URL completa (`https://xxx.trycloudflare.com`). La opción *Borrar IP guardada* vuelve a `servidor_ip.txt`.
+- **`CAMBIAR_IP_SERVIDOR.bat <IP o URL>` (opción `[8]`)** escribe los dos archivos de la tabla y ya no modifica archivos versionados. Con `localhost` borra el `.json` y el portal vuelve a `appsettings.json` (`http://localhost:5000`).
+- **Portal web:** reenvía `/api/coreBancario` y `/api/mashup` a la API (`RestServices:ProxyTarget`). Por eso una sola URL del portal o del túnel Cloudflare (opción `[7]`) sirve para la web, la app móvil y los clientes de otra laptop.
+- **App móvil:** el campo *Servidor* del login se guarda en el celular (`Preferences`) cuando el servidor responde, y se vuelve a cargar al abrir la app. Acepta `http://IP:5000`. Para mostrar los QR del MASHUP, la app cambia el puerto `5000` por `5250`, así que el portal web debe estar abierto en el equipo servidor.
 - En el celular por USB o Wi-Fi, `INICIAR_MOVIL.bat` y `CONECTAR_CELULAR_WIFI.bat` redirigen los puertos con `adb reverse`, así la app funciona con `http://localhost:5000`.
+
+## Trabajar en la misma red local (sin túnel)
+
+Cualquiera de las dos laptops puede ser el servidor. Las dos deben estar en la misma red Wi-Fi.
+
+### En el equipo servidor
+
+1. Ejecutar `04. Servidor/DESBLOQUEAR_FIREWALL.bat` **como administrador** (una sola vez). Abre los puertos `5000`, `5250` y `1433`, deja este equipo apuntando a su propia IP y muestra la IPv4 del equipo (también aparece con `ipconfig`, en *Dirección IPv4*, por ejemplo `192.168.100.10`).
+2. Iniciar la API: `04. Servidor/INICIAR_SERVIDOR_REST.bat` (opción `[0]`). Escucha en `0.0.0.0:5000`.
+3. Si se va a usar el portal web o el QR desde el celular, iniciar también el portal: `04. CLIWEB/INICIAR_WEB.bat` (escucha en `0.0.0.0:5250`).
+4. Pasarle la IPv4 al compañero.
+
+### En el equipo cliente
+
+1. **Consola o escritorio:** abrir el cliente, elegir **Cambiar servidor**, escribir la IP del servidor (por ejemplo `192.168.100.10`) y aceptar. Si la prueba de conexión es correcta, se guarda y la próxima vez ya no hay que escribirla.
+   - Alternativa: `CAMBIAR_IP_SERVIDOR.bat 192.168.100.10` (opción `[8]`), que además configura el portal web de este equipo.
+2. **Portal web en el equipo cliente (opcional):** después de la opción `[8]`, `INICIAR_WEB.bat` abre `http://localhost:5250` y reenvía las llamadas a la API del otro equipo.
+3. **App móvil:** en el login, escribir `http://192.168.100.10:5000` en el campo *Servidor* (el celular debe estar en la misma Wi-Fi).
+4. Para volver a usar el servidor propio: *Cambiar servidor → Borrar IP guardada*, o `CAMBIAR_IP_SERVIDOR.bat localhost`.
+
+Si la conexión falla: comprobar que la API esté abierta en el equipo servidor, que se haya ejecutado `DESBLOQUEAR_FIREWALL.bat`, que la IP sea la actual (puede cambiar al reconectarse a la Wi-Fi) y que la variable de entorno `EUREKABANK_API_URL` no esté definida (tiene prioridad sobre la IP guardada).
 
 ## Usuarios de prueba
 

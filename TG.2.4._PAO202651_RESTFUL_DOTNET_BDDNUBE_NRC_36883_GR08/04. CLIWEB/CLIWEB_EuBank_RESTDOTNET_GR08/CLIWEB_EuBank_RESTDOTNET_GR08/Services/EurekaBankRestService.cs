@@ -17,7 +17,8 @@ public interface IEurekaBankRestService
 /// Acceso a la API RESTful /api/coreBancario (reemplaza a EurekaBankSoapService de TG.2.2).
 /// URL del servidor, en orden de prioridad:
 /// 1) variable de entorno EUREKABANK_API_URL
-/// 2) appsettings.json -> RestServices:BaseUrl (lo actualiza CONFIGURAR_IP_CLIENTES.ps1)
+/// 2) RestServices:BaseUrl: %APPDATA%\EurekaBankGR08\portal_TG24_REST_DOTNET.json (lo escribe CONFIGURAR_IP_CLIENTES.ps1)
+///    o, si no existe, appsettings.json (localhost:5000)
 /// 3) servidor_ip.txt de la raiz del proyecto / http://localhost:5000
 /// </summary>
 public sealed class EurekaBankRestService : IEurekaBankRestService, IDisposable

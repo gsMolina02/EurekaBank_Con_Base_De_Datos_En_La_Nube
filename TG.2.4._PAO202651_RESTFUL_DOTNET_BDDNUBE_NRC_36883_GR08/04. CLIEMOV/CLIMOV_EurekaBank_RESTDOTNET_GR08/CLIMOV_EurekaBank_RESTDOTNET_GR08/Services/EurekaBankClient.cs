@@ -10,8 +10,38 @@ namespace CLIMOV_EurekaBank_RESTDOTNET_GR08.Services
     /// </summary>
     public sealed class EurekaBankClient
     {
-        // URL del servidor configurable (LAN, adb reverse o tunel Cloudflare). La actualiza CONFIGURAR_IP_CLIENTES.ps1
+        // URL del servidor configurable (LAN, adb reverse o tunel Cloudflare). Se escribe en el campo "Servidor"
+        // del login y la app la recuerda (Preferences); en el repositorio queda localhost.
         public static string BaseUrl { get; set; } = "http://localhost:5000";
+
+        private const string ClaveServidor = "servidor_rest";
+
+        /// <summary>Carga el servidor que se uso la ultima vez (si hay uno guardado en el telefono).</summary>
+        public static void CargarServidorGuardado()
+        {
+            try
+            {
+                string guardado = Preferences.Default.Get(ClaveServidor, "");
+                if (!string.IsNullOrWhiteSpace(guardado)) BaseUrl = guardado;
+            }
+            catch (Exception)
+            {
+                // Sin Preferences disponibles se usa el valor por defecto
+            }
+        }
+
+        /// <summary>Guarda el servidor actual para la proxima vez (se llama cuando el servidor respondio).</summary>
+        public static void GuardarServidor()
+        {
+            try
+            {
+                Preferences.Default.Set(ClaveServidor, BaseUrl);
+            }
+            catch (Exception)
+            {
+                // No poder guardar no impide usar la app
+            }
+        }
 
         private const int PuertoPorDefecto = 5000;
         private const string EmpleadoDefault = "0001";

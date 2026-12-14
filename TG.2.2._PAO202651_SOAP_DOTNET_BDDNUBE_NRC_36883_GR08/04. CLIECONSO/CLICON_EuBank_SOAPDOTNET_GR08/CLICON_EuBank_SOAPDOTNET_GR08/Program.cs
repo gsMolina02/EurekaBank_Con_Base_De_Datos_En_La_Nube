@@ -17,6 +17,14 @@ class Program
 
         view.ShowWelcome();
 
+        // Opcion "Cambiar servidor" antes de iniciar sesion (IP del equipo servidor en la red local)
+        if (!ServidorView.MenuInicio())
+        {
+            view.ShowMessage("\n¡Gracias por usar EuBank! ¡Adiós!");
+            return;
+        }
+        service = new EuBankApiService();
+
         // Login con máximo 3 intentos
         int intentos = 0;
         const int MAX_INTENTOS = 3;

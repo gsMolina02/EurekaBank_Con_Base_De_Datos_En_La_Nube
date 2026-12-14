@@ -26,6 +26,13 @@
 3. Compila `04. Servidor/WS_EurekaBank` (Clean & Build en NetBeans o `javac`) y despliega en Payara Server 7 usando `04. Servidor/INICIAR_SERVIDOR_REST.bat`.
 4. Ejecuta y prueba los 4 clientes desde `MENU_PRINCIPAL.bat`.
 
+## Trabajar en la misma red local (Cambiar servidor)
+
+- **Cambiar servidor (red local, sin túnel):** la consola muestra *1. Iniciar sesión / 2. Cambiar servidor / 3. Salir* antes del login; el escritorio tiene el menú **Servidor → Cambiar servidor...** en la ventana de login, y el título muestra el servidor en uso. Muestran el servidor actual y su origen, piden la IP del equipo servidor (por ejemplo `192.168.100.10`), la validan, prueban la conexión y la guardan para la próxima vez. Con solo la IP se usa el puerto `8080`; también aceptan `IP:puerto` o una URL completa. *Borrar IP guardada* vuelve a la `servidor_ip.txt`.
+- **Dónde se guarda:** por usuario de Windows en `%APPDATA%\EurekaBankGR08\servidor_TG23_REST_JAVA.txt`, fuera del repositorio (cada laptop tiene la suya). La opción `[8]` (`CAMBIAR_IP_SERVIDOR.bat`) también lo escribe. Prioridad: variable de entorno `EUREKABANK_REST_URL` → IP guardada → `servidor_ip.txt` → localhost.
+- **Equipo servidor:** ejecutar `04. Servidor/DESBLOQUEAR_FIREWALL.bat` como administrador (muestra la IPv4; también aparece con `ipconfig`) e iniciar Payara con `04. Servidor/INICIAR_SERVIDOR_REST.bat` (puerto `8080`).
+- **Equipo cliente:** abrir la consola o el escritorio, elegir **Cambiar servidor** y escribir la IP del equipo servidor.
+
 ## MASHUP (taller "TALLER MASHUP EUREKABANK JAVA_MySQL")
 
 El MASHUP integra tres servicios externos con EurekaBank sobre la misma base `eurekabank`, con los mismos usuarios y cuentas:

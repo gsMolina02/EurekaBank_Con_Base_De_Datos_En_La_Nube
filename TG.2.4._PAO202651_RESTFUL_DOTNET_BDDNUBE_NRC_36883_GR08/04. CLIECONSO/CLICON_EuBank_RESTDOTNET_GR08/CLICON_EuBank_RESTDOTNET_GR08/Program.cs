@@ -10,10 +10,18 @@ using CLICON_EuBank_RESTDOTNET_GR08.Views;
 Console.OutputEncoding = System.Text.Encoding.UTF8;
 Console.InputEncoding = System.Text.Encoding.UTF8;
 
-using var service = new EuBankApiService();
 var view = new ConsoleView();
 
-view.ShowWelcome(service.BaseUrl);
+view.ShowWelcome(ServerConfig.ObtenerUrlApi());
+
+// Opcion "Cambiar servidor" antes de iniciar sesion (IP del equipo servidor en la red local)
+if (!ServidorView.MenuInicio())
+{
+    view.ShowMessage("\nSaliendo del sistema...");
+    return;
+}
+
+using var service = new EuBankApiService();
 
 // Login con maximo 3 intentos
 const int MaxIntentos = 3;

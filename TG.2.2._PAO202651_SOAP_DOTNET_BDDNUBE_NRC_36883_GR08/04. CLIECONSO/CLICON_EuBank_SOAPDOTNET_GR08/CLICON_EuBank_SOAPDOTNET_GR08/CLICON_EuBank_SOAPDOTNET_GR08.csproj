@@ -57,7 +57,9 @@
     </Compile>
     <Compile Include="Models\Models.cs" />
     <Compile Include="Services\EuBankApiService.cs" />
+    <Compile Include="Services\ServidorUsuario.cs" />
     <Compile Include="Views\ConsoleView.cs" />
+    <Compile Include="Views\ServidorView.cs" />
     <Compile Include="Program.cs" />
     <None Include="App.config" />
     <None Include="Connected Services\LoginService\LoginService.wsdl" />

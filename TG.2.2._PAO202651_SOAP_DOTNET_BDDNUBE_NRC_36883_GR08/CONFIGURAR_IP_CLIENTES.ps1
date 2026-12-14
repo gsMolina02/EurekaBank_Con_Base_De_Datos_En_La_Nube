@@ -34,6 +34,23 @@ Write-Host "====================================================================
 $utf8NoBom = New-Object System.Text.UTF8Encoding($false)
 [System.IO.File]::WriteAllText((Join-Path $RootDir "servidor_ip.txt"), $TargetUrl, $utf8NoBom)
 
+# Servidor por usuario (%APPDATA%\EurekaBankGR08, fuera de git): la consola y el escritorio lo usan antes que
+# App.config; es el mismo archivo que escribe su opcion "Cambiar servidor". Con solo la IP se usa el portal
+# web del equipo servidor (puerto 5150), que reenvia /Services/* a IIS Express (solo atiende localhost:62278).
+if ($NuevaIP -match "^https?://") {
+    $UsuarioUrl = $TargetUrl
+} elseif ($NuevaIP -match ":\d+$") {
+    $UsuarioUrl = "http://$NuevaIP"
+} elseif ($NuevaIP -eq "localhost" -or $NuevaIP -eq "127.0.0.1") {
+    $UsuarioUrl = "http://${NuevaIP}:62278"
+} else {
+    $UsuarioUrl = "http://${NuevaIP}:5150"
+}
+$UsuarioDir = Join-Path $env:APPDATA "EurekaBankGR08"
+New-Item -ItemType Directory -Force -Path $UsuarioDir | Out-Null
+[System.IO.File]::WriteAllText((Join-Path $UsuarioDir "servidor_TG22_SOAP_DOTNET.txt"), $UsuarioUrl, $utf8NoBom)
+Write-Host "[OK] Consola y Escritorio de este usuario ($UsuarioDir) -> $UsuarioUrl" -ForegroundColor Green
+
 # 1. Actualizar CLIECONSO App.config y .exe.config
 $cliconConfigs = @(
     (Join-Path $RootDir "04. CLIECONSO\CLICON_EuBank_SOAPDOTNET_GR08\CLICON_EuBank_SOAPDOTNET_GR08\App.config"),

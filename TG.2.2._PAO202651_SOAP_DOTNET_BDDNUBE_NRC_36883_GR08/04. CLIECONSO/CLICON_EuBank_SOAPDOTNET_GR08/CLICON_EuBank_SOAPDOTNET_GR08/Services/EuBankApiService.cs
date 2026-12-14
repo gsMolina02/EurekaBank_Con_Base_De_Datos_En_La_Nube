@@ -16,8 +16,9 @@ namespace CLICON_EuBank_SOAPDOTNET_GR08.Services
 
         public EuBankApiService()
         {
-            _loginClient = new LoginServiceClient();
-            _movimientosClient = new MovimientosServiceClient();
+            // Servidor guardado con "Cambiar servidor" o, si no hay, el de App.config
+            _loginClient = ServidorUsuario.CrearLogin();
+            _movimientosClient = ServidorUsuario.CrearMovimientos();
         }
 
         public async Task<bool> LoginAsync(LoginRequest request)

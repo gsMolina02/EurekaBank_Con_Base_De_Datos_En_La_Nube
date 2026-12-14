@@ -6,21 +6,27 @@ set "APP_DIR=%PROJ%\bin\Debug\net10.0-windows"
 
 echo ============================================================================
 echo   EUREKABANK RESTFUL .NET - CLIENTE DE ESCRITORIO WINDOWS FORMS (GRUPO 08)
-if exist "%~dp0..\servidor_ip.txt" (
+set "SERVIDOR_USUARIO=%APPDATA%\EurekaBankGR08\servidor_TG24_REST_DOTNET.txt"
+if exist "%SERVIDOR_USUARIO%" (
+    for /f "usebackq tokens=*" %%a in ("%SERVIDOR_USUARIO%") do echo   Servidor REST ^(guardado en este equipo^): %%a
+) else if exist "%~dp0..\servidor_ip.txt" (
     for /f "usebackq tokens=*" %%a in ("%~dp0..\servidor_ip.txt") do echo   Servidor REST: %%a
 )
+echo   Para cambiarlo use la opcion "Cambiar servidor" del cliente.
 echo ============================================================================
 echo.
 
-if not exist "%APP_DIR%\CLIESC_EuBank_RESTDOTNET_GR08.exe" (
-    where dotnet >nul 2>&1
-    if errorlevel 1 (
+rem Compila siempre que exista el SDK: dotnet build es incremental y asi se aplican los cambios de un git pull
+where dotnet >nul 2>&1
+if errorlevel 1 (
+    if not exist "%APP_DIR%\CLIESC_EuBank_RESTDOTNET_GR08.exe" (
         echo [ERROR] No se encontro el SDK de .NET 10 ^(dotnet^) para compilar el cliente.
         pause
         exit /b 1
     )
-    echo [INFO] Compilando Cliente de Escritorio con dotnet build...
-    dotnet build "%PROJ%\CLIESC_EuBank_RESTDOTNET_GR08.sln"
+) else (
+    echo [INFO] Compilando Cliente de Escritorio con dotnet build ^(solo lo que cambio^)...
+    dotnet build "%PROJ%\CLIESC_EuBank_RESTDOTNET_GR08.sln" -v q -nologo
 )
 
 if exist "%APP_DIR%\CLIESC_EuBank_RESTDOTNET_GR08.exe" (

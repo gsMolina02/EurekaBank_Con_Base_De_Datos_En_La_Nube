@@ -62,7 +62,9 @@ Si la operación no es válida (saldo insuficiente, cuenta inexistente o importe
 ## Configuración de los clientes
 
 - **Consola y escritorio:** leen la URL del servidor de `servidor_ip.txt` (por defecto `http://localhost:8080`). La variable de entorno `EUREKABANK_SOAP_URL` tiene prioridad.
-- **Cambiar de servidor:** `CAMBIAR_IP_SERVIDOR.bat <IP o URL>` (opción `[8]`) actualiza `servidor_ip.txt` y el servidor por defecto de la app móvil.
+- **Cambiar de servidor:** `CAMBIAR_IP_SERVIDOR.bat <IP o URL>` (opción `[8]`) actualiza `servidor_ip.txt` el servidor por defecto de la app móvil y la IP guardada de este equipo.
+- **Cambiar servidor (red local, sin túnel):** la consola muestra *1. Iniciar sesión / 2. Cambiar servidor / 3. Salir* antes del login; el escritorio tiene el menú **Servidor → Cambiar servidor...** en la ventana de login, y el título muestra el servidor en uso. Muestran el servidor actual y su origen, piden la IP del equipo servidor (por ejemplo `192.168.100.10`), la validan, prueban la conexión y la guardan para la próxima vez. Con solo la IP se usa el puerto `8080`; también aceptan `IP:puerto` o una URL completa. *Borrar IP guardada* vuelve a la configuración del proyecto.
+- **Dónde se guarda:** por usuario de Windows en `%APPDATA%\EurekaBankGR08\servidor_TG21_SOAP_JAVA.txt`, fuera del repositorio (cada laptop tiene la suya). La opción `[8]` (`CAMBIAR_IP_SERVIDOR.bat`) también lo escribe. Prioridad: variable de entorno `EUREKABANK_SOAP_URL` → IP guardada → configuración del proyecto → localhost.
 - **App móvil:** el servidor también se cambia desde el botón "Configurar Servidor" de la pantalla de inicio.
 - **Cliente web:** corre en el mismo Payara que el servicio y usa `localhost:8080` (parámetro `EUREKABANK_SOAP_URL` en `web.xml`). Desde otra laptop se abre `http://<IP>:8080/SoapClienteWeb/Login.jsp`.
 - **Otra laptop en la red local:** ejecuta `04. Servidor/DESBLOQUEAR_FIREWALL.bat` como administrador. Abre los puertos 8080 y 3306.

@@ -3,6 +3,7 @@ using System.Drawing;
 using System.Linq;
 using System.Windows.Forms;
 using CLIESC_EuBank_SOAPDOTNET_GR08.MovimientosService;
+using CLIESC_EuBank_SOAPDOTNET_GR08.Services;
 
 namespace CLIESC_EuBank_SOAPDOTNET_GR08.views
 {
@@ -20,7 +21,7 @@ namespace CLIESC_EuBank_SOAPDOTNET_GR08.views
             try
             {
                 string u = (User ?? "").Trim().ToLower();
-                var client = new MovimientosServiceClient();
+                var client = ServidorUsuario.CrearMovimientos();
                 var cuentas = await client.GetDatosCuentasAsync();
 
                 string ctaPrincipal = "";

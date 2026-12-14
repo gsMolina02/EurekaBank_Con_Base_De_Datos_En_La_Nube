@@ -31,6 +31,13 @@ $utf8NoBom = New-Object System.Text.UTF8Encoding($false)
 [System.IO.File]::WriteAllText((Join-Path $RootDir "04. CLIESC\RestClienteEscritorio\servidor_ip.txt"), $CleanHost, $utf8NoBom)
 [System.IO.File]::WriteAllText((Join-Path $RootDir "04. CLIESC\RestClienteEscritorio\dist\servidor_ip.txt"), $CleanHost, $utf8NoBom)
 
+# Servidor por usuario (%APPDATA%\EurekaBankGR08, fuera de git): lo leen la consola y el escritorio antes que
+# servidor_ip.txt; es el mismo archivo que escribe su opcion "Cambiar servidor"
+$UsuarioDir = Join-Path $env:APPDATA "EurekaBankGR08"
+New-Item -ItemType Directory -Force -Path $UsuarioDir | Out-Null
+[System.IO.File]::WriteAllText((Join-Path $UsuarioDir "servidor_TG23_REST_JAVA.txt"), $BaseUri, $utf8NoBom)
+Write-Host "[OK] Servidor de este usuario ($UsuarioDir) -> $BaseUri" -ForegroundColor Green
+
 # 1. Actualizar CLIECONSO CoreBancario.java
 $cliconCb = Join-Path $RootDir "04. CLIECONSO\RestClienteConsola\src\ec\edu\monster\ws\CoreBancario.java"
 if (Test-Path $cliconCb) {

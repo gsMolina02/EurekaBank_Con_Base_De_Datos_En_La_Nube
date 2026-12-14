@@ -121,7 +121,7 @@ namespace CLIESC_EuBank_SOAPDOTNET_GR08.views
 
             try
             {
-                var client = new CLIESC_EuBank_SOAPDOTNET_GR08.MovimientosService.MovimientosServiceClient();
+                var client = CLIESC_EuBank_SOAPDOTNET_GR08.Services.ServidorUsuario.CrearMovimientos();
                 var cuentas = await client.GetDatosCuentasAsync();
                 if (cuentas != null && cuentas.Length > 0)
                 {

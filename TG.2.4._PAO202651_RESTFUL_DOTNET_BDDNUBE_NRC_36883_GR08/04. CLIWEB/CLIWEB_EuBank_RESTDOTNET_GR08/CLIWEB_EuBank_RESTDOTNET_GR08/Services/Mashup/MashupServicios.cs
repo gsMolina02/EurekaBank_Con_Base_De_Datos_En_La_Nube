@@ -19,7 +19,7 @@ namespace CLIWEB_EuBank_RESTDOTNET_GR08.Services.Mashup
 
     /// <summary>
     /// Cliente HTTP del recurso RESTful /api/mashup del servidor TG.2.4 (misma URL que la API del core:
-    /// EUREKABANK_API_URL -> appsettings RestServices:BaseUrl -> servidor_ip.txt -> localhost:5000).
+    /// EUREKABANK_API_URL -> RestServices:BaseUrl (%APPDATA% o appsettings) -> servidor_ip.txt -> localhost:5000).
     /// </summary>
     public class MashupApiClient
     {

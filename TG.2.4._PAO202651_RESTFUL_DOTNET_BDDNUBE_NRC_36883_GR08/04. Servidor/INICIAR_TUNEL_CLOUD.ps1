@@ -71,7 +71,8 @@ if ($tunnelUrl) {
     $webUrl = "$tunnelUrl/"
 
     Write-Host "[3/3] Configurando clientes locales para usar el tunel..." -ForegroundColor Green
-    # Actualiza servidor_ip.txt y la app movil. El portal web local se mantiene en localhost.
+    # Guarda la URL del tunel en %APPDATA%\EurekaBankGR08 para la consola y el escritorio.
+    # Con -OmitirWeb borra portal_TG24_REST_DOTNET.json: el portal local vuelve a localhost:5000.
     & "$RootDir\CONFIGURAR_IP_CLIENTES.ps1" -NuevaIP $tunnelUrl -OmitirWeb | Out-Null
 
     Set-Clipboard -Value $webUrl -ErrorAction SilentlyContinue

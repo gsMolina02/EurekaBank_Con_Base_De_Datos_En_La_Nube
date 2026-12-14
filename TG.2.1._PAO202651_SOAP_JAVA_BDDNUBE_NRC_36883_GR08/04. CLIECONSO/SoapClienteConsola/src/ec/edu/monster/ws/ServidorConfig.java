@@ -6,7 +6,8 @@ import java.nio.file.Files;
 
 /**
  * Resuelve la URL del endpoint SOAP WSEurekaBank.
- * Prioridad: variable de entorno EUREKABANK_SOAP_URL, archivo servidor_ip.txt (buscado desde la
+ * Prioridad: variable de entorno EUREKABANK_SOAP_URL, IP guardada con "Cambiar servidor"
+ * (%APPDATA%\EurekaBankGR08, ver ServidorUsuario), archivo servidor_ip.txt (buscado desde la
  * carpeta actual y la del programa hacia arriba) y, por último, http://localhost:8080.
  * Acepta una IP ("192.168.1.10"), host:puerto, una URL base o la URL completa del servicio / WSDL.
  *
@@ -27,6 +28,10 @@ public final class ServidorConfig {
         String env = System.getenv("EUREKABANK_SOAP_URL");
         if (env != null && !env.trim().isEmpty()) {
             return normalizar(env);
+        }
+        String guardado = ServidorUsuario.leerGuardado();
+        if (guardado != null) {
+            return normalizar(guardado);
         }
         String archivo = leerArchivo();
         if (archivo != null) {

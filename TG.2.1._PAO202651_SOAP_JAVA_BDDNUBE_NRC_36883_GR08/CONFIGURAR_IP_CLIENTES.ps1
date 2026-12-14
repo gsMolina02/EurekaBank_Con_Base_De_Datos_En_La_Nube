@@ -42,6 +42,13 @@ $utf8NoBom = New-Object System.Text.UTF8Encoding($false)
 [System.IO.File]::WriteAllText((Join-Path $RootDir "servidor_ip.txt"), $ServidorUrl, $utf8NoBom)
 Write-Host "[OK] servidor_ip.txt -> $ServidorUrl (CLIECONSO y CLIESC)" -ForegroundColor Green
 
+# 1b. Servidor por usuario (%APPDATA%\EurekaBankGR08, fuera de git): tiene prioridad sobre servidor_ip.txt
+#     y es el mismo archivo que escribe la opcion "Cambiar servidor" de la consola y del escritorio
+$UsuarioDir = Join-Path $env:APPDATA "EurekaBankGR08"
+New-Item -ItemType Directory -Force -Path $UsuarioDir | Out-Null
+[System.IO.File]::WriteAllText((Join-Path $UsuarioDir "servidor_TG21_SOAP_JAVA.txt"), $ServidorUrl, $utf8NoBom)
+Write-Host "[OK] Servidor de este usuario ($UsuarioDir) -> $ServidorUrl" -ForegroundColor Green
+
 # 2. Host por defecto de la app Android (SoapApiClient.java)
 $movil = Join-Path $RootDir "04. CLIEMOV\SoapClienteMovil\app\src\main\java\ec\edu\monster\ws\SoapApiClient.java"
 if (Test-Path -LiteralPath $movil) {

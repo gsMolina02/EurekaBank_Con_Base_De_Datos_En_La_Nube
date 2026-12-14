@@ -29,6 +29,10 @@ public class ConsolaView {
 
     public void iniciar() {
         encabezado();
+        if (!menuInicio()) {
+            System.out.println("\nSaliendo de EurekaBank SOAP. ¡Hasta luego!");
+            return;
+        }
         if (!login()) {
             System.out.println("\nSe agotaron los intentos de inicio de sesión. Hasta luego.");
             return;
@@ -60,6 +64,31 @@ public class ConsolaView {
         System.out.println("   EUREKABANK - CLIENTE DE CONSOLA SOAP JAVA (JAX-WS) - GRUPO 08");
         System.out.println("   Servidor: " + controller.getServidor());
         System.out.println(LINEA);
+    }
+
+    /** Menú previo al login: permite cambiar el servidor antes de iniciar sesión. */
+    private boolean menuInicio() {
+        while (true) {
+            System.out.println();
+            System.out.println("  1. Iniciar sesión");
+            System.out.println("  2. Cambiar servidor (actual: " + controller.getServidor() + ")");
+            System.out.println("  3. Salir");
+            System.out.print("Seleccione una opción: ");
+            if (!scanner.hasNextLine()) {
+                return false;
+            }
+            String op = scanner.nextLine().trim();
+            switch (op) {
+                case "1": System.out.println(); return true;
+                case "2":
+                    new ServidorVista(scanner).ejecutar();
+                    controller.reconectar();
+                    System.out.println("\nServidor: " + controller.getServidor());
+                    break;
+                case "3": return false;
+                default: System.out.println("Opción no válida. Elija 1, 2 o 3.");
+            }
+        }
     }
 
     private boolean login() {

@@ -11,6 +11,8 @@ namespace CLIESC_EuBank_RESTDOTNET_GR08.views
         public Login()
         {
             InitializeComponent();
+            // Opcion "Cambiar servidor" (IP del equipo servidor en la red local)
+            ServidorDialogo.AgregarEnlace(pnl_credenciales, btn_Ingresar, Sesion.Reconectar);
         }
 
         [DllImport("user32.DLL", EntryPoint = "ReleaseCapture")]

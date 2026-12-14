@@ -23,7 +23,8 @@ namespace CLIMOV_EurekaBank_RESTDOTNET_GR08.Views
             _usuarioEntry = Entry("Usuario");
             _claveEntry = Entry("Contraseña");
             _claveEntry.IsPassword = true;
-            _servidorEntry = Entry("Servidor REST (ej. http://127.0.0.1:5000)");
+            _servidorEntry = Entry("Servidor REST (ej. http://192.168.100.10:5000)");
+            EurekaBankClient.CargarServidorGuardado();
             _servidorEntry.Text = EurekaBankClient.BaseUrl;
             _servidorEntry.FontSize = 13;
             _messageLabel = new Label { FontSize = 14, HorizontalTextAlignment = TextAlignment.Center };
@@ -84,6 +85,8 @@ namespace CLIMOV_EurekaBank_RESTDOTNET_GR08.Views
             try
             {
                 var ok = await _client.LoginAsync(_usuarioEntry.Text.Trim(), _claveEntry.Text);
+                // El servidor respondio: se recuerda para la proxima vez
+                EurekaBankClient.GuardarServidor();
                 if (!ok)
                 {
                     ShowMessage("❌ Usuario o contraseña incorrectos", false);

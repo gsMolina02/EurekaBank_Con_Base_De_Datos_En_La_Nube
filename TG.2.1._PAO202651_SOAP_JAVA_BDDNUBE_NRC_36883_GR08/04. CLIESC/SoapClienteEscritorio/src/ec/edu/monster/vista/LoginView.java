@@ -27,6 +27,8 @@ public class LoginView extends javax.swing.JFrame {
     public LoginView() {
         this.setContentPane(fondo);
         initComponents();
+        // Menu "Servidor > Cambiar servidor..." (IP del equipo servidor en la red local)
+        ServidorDialogo.instalar(this, "EurekaBank SOAP Java");
     }
 
     /**

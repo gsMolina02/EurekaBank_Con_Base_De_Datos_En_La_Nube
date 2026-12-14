@@ -8,6 +8,15 @@ using CLIWEB_EuBank_RESTDOTNET_GR08.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 
+// Configuracion por equipo, fuera de git (%APPDATA%\EurekaBankGR08\portal_TG24_REST_DOTNET.json): la escribe
+// CONFIGURAR_IP_CLIENTES.ps1 con RestServices:BaseUrl y ProxyTarget cuando este portal usa el servidor REST de otro
+// equipo de la red local. Si no existe, se usa appsettings.json (localhost:5000), que queda igual en el repositorio.
+string carpetaUsuario = Environment.GetEnvironmentVariable("APPDATA") is { Length: > 0 } appData
+    ? appData : Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData);
+builder.Configuration.AddJsonFile(
+    Path.Combine(carpetaUsuario, "EurekaBankGR08", "portal_TG24_REST_DOTNET.json"),
+    optional: true, reloadOnChange: false);
+
 builder.Services.AddControllersWithViews();
 // Singleton: un unico HttpClient reutilizado para todas las peticiones a la API REST
 builder.Services.AddSingleton<IEurekaBankRestService, EurekaBankRestService>();
@@ -45,12 +54,12 @@ if (!app.Environment.IsDevelopment())
 
 app.UseStaticFiles();
 
-// Proxy transparente hacia la API REST (/api/coreBancario -> servidor Kestrel :5000).
-// Permite que el cliente movil use la misma URL publica del tunel Cloudflare que el portal web.
+// Proxy transparente hacia la API REST (/api/coreBancario y /api/mashup -> servidor Kestrel :5000).
+// Permite que el cliente movil (incluido su MASHUP) use la URL del portal: tunel Cloudflare o http://IP:5250.
 string proxyTarget = (app.Configuration["RestServices:ProxyTarget"] ?? "http://localhost:5000").TrimEnd('/');
 app.Use(async (context, next) =>
 {
-    if (!context.Request.Path.StartsWithSegments("/api/coreBancario"))
+    if (!context.Request.Path.StartsWithSegments("/api/coreBancario") && !context.Request.Path.StartsWithSegments("/api/mashup"))
     {
         await next();
         return;

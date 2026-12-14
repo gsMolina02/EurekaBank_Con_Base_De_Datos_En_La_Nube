@@ -8,7 +8,15 @@ namespace CLIESC_EuBank_RESTDOTNET_GR08.Services
     /// </summary>
     public static class Sesion
     {
-        public static EuBankApiService Api { get; } = new EuBankApiService();
+        public static EuBankApiService Api { get; private set; } = new EuBankApiService();
+
+        /// <summary>Vuelve a crear el proxy REST con el servidor actual (despues de "Cambiar servidor").</summary>
+        public static void Reconectar()
+        {
+            var anterior = Api;
+            Api = new EuBankApiService();
+            anterior.Dispose();
+        }
 
         /// <summary>
         /// Cuenta principal del usuario: la primera cuyo titular contiene el nombre de usuario

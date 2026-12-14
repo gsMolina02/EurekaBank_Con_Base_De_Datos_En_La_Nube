@@ -47,6 +47,14 @@ public class CoreBancario {
     private static String resolveBaseUri() {
         String target = null;
         try {
+            // "Cambiar servidor": la variable de entorno tiene prioridad; luego la IP guardada por el usuario
+            // (%APPDATA%\EurekaBankGR08, ver ServidorUsuario) y por ultimo los archivos servidor_ip.txt
+            String envPrioritaria = System.getenv("EUREKABANK_REST_URL");
+            if (envPrioritaria != null && !envPrioritaria.trim().isEmpty()) {
+                target = envPrioritaria.trim();
+            } else {
+                target = ServidorUsuario.leerGuardado();
+            }
             java.io.File[] files = new java.io.File[] {
                 new java.io.File("servidor_ip.txt"),
                 new java.io.File("dist", "servidor_ip.txt"),
@@ -54,6 +62,9 @@ public class CoreBancario {
                 new java.io.File("../..", "servidor_ip.txt")
             };
             for (java.io.File f : files) {
+                if (target != null) {
+                    break;
+                }
                 if (f.exists()) {
                     String ip = new String(java.nio.file.Files.readAllBytes(f.toPath()), java.nio.charset.StandardCharsets.UTF_8).trim();
                     if (ip.startsWith("\uFEFF")) {
@@ -109,6 +120,11 @@ public class CoreBancario {
 
     public CoreBancario() {
         this.baseUri = resolveBaseUri();
+    }
+
+    /** URL del recurso coreBancario que usa este cliente. */
+    public String getBaseUri() {
+        return baseUri;
     }
 
     public boolean validarIngreso(String usuario, String clave) {

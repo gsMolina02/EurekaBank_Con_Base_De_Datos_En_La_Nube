@@ -8,6 +8,7 @@ using System.Text;
 using System.Threading.Tasks;
 using System.Windows.Forms;
 using CLIESC_EuBank_SOAPDOTNET_GR08.MovimientosService;
+using CLIESC_EuBank_SOAPDOTNET_GR08.Services;
 
 namespace CLIESC_EuBank_SOAPDOTNET_GR08.views
 {
@@ -28,7 +29,7 @@ namespace CLIESC_EuBank_SOAPDOTNET_GR08.views
             try
             {
                 string u = (User ?? "").Trim().ToLower();
-                var client = new MovimientosServiceClient();
+                var client = ServidorUsuario.CrearMovimientos();
                 var cuentas = await client.GetDatosCuentasAsync();
 
                 var cuentasUsuario = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
@@ -181,7 +182,7 @@ namespace CLIESC_EuBank_SOAPDOTNET_GR08.views
         {
             try
             {
-                var client = new MovimientosServiceClient();
+                var client = ServidorUsuario.CrearMovimientos();
                 var resultado = await client.ProcesarMovimientoAsync(tipo, cuentaOrigen, cuentaDestino ?? "", importe);
 
                 if (resultado.Codigo == 1)

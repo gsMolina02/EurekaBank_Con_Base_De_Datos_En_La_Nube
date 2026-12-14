@@ -13,10 +13,15 @@ import java.util.List;
  */
 public class EurekaController {
 
-    private final CoreBancario core = new CoreBancario();
+    private CoreBancario core = new CoreBancario();
 
     public String getServidor() {
         return core.getEndpoint();
+    }
+
+    /** Vuelve a leer el servidor (después de usar "Cambiar servidor"). */
+    public void reconectar() {
+        core = new CoreBancario();
     }
 
     public boolean validarIngreso(String usuario, String clave) {

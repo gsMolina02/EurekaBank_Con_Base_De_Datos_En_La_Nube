@@ -40,9 +40,17 @@ pause
 exit /b 1
 
 :java_ok
-if exist "dist\SoapClienteConsola.jar" goto :lanzar
+if not exist "dist\SoapClienteConsola.jar" goto :compilar
+rem Recompila si alguna fuente es mas nueva que el .jar (por ejemplo, despues de un git pull)
+powershell -NoProfile -Command "$j=(Get-Item 'dist\SoapClienteConsola.jar').LastWriteTime; if (Get-ChildItem src -Recurse -File | Where-Object { $_.LastWriteTime -gt $j }) { exit 1 }" >nul 2>&1
+if not errorlevel 1 goto :lanzar
+if not defined JAVAC_CMD goto :lanzar
+echo [INFO] Hay cambios en el codigo fuente. Recompilando dist\SoapClienteConsola.jar...
+goto :compilar_ya
 
+:compilar
 echo [INFO] No existe dist\SoapClienteConsola.jar. Compilando con javac...
+:compilar_ya
 if not defined JAVAC_CMD (
     echo [ERROR] No se encontro javac. Compile el proyecto en NetBeans ^(Clean and Build^).
     pause
@@ -57,7 +65,9 @@ if errorlevel 1 (
     pause
     exit /b 1
 )
-jar cfm dist\SoapClienteConsola.jar manifest.mf -C build\classes .
+set "JAR_CMD=%JAVAC_CMD:javac.exe=jar.exe%"
+if "%JAVAC_CMD%"=="javac" set "JAR_CMD=jar"
+"%JAR_CMD%" cfm dist\SoapClienteConsola.jar manifest.mf -C build\classes .
 
 :lanzar
 echo [OK] Ejecutando cliente de consola con: %JAVA_CMD%

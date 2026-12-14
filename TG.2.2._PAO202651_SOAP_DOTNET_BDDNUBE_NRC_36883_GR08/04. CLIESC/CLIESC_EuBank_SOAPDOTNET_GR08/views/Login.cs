@@ -9,6 +9,7 @@ using System.Threading.Tasks;
 using System.Windows.Forms;
 using System.Runtime.InteropServices;
 using CLIESC_EuBank_SOAPDOTNET_GR08.LoginService;
+using CLIESC_EuBank_SOAPDOTNET_GR08.Services;
 
 namespace CLIESC_EuBank_SOAPDOTNET_GR08.views
 {
@@ -17,6 +18,8 @@ namespace CLIESC_EuBank_SOAPDOTNET_GR08.views
         public Login()
         {
             InitializeComponent();
+            // Opcion "Cambiar servidor" (IP del equipo servidor en la red local)
+            ServidorDialogo.AgregarEnlace(pnl_credenciales, btn_Ingresar);
         }
         [DllImport("user32.DLL", EntryPoint = "ReleaseCapture")]
         private extern static void ReleaseCapture();
@@ -64,7 +67,7 @@ namespace CLIESC_EuBank_SOAPDOTNET_GR08.views
                     return;
                 }
 
-                var client = new LoginServiceClient();
+                var client = ServidorUsuario.CrearLogin();
                 string user = tbx_user.Text.Trim();
                 string pass = txb_password.Text;
 

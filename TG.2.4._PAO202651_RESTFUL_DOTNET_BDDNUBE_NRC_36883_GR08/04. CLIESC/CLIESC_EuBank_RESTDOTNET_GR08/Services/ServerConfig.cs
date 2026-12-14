@@ -4,8 +4,9 @@ namespace CLIESC_EuBank_RESTDOTNET_GR08.Services
     /// Resuelve la URL base de la API REST.
     /// Prioridad:
     /// 1) Variable de entorno EUREKABANK_API_URL
-    /// 2) Archivo servidor_ip.txt (se busca subiendo desde la carpeta del ejecutable; lo escribe CONFIGURAR_IP_CLIENTES.ps1)
-    /// 3) http://localhost:5000
+    /// 2) IP guardada por el usuario en %APPDATA%\EurekaBankGR08 (opcion "Cambiar servidor" o CONFIGURAR_IP_CLIENTES.ps1)
+    /// 3) Archivo servidor_ip.txt (se busca subiendo desde la carpeta del ejecutable; en el repositorio queda localhost)
+    /// 4) http://localhost:5000
     /// Acepta "192.168.1.10", "192.168.1.10:5000", "http://host:5000" o una URL https de tunel.
     /// </summary>
     public static class ServerConfig
@@ -18,6 +19,9 @@ namespace CLIESC_EuBank_RESTDOTNET_GR08.Services
         {
             string? env = Environment.GetEnvironmentVariable("EUREKABANK_API_URL");
             if (!string.IsNullOrWhiteSpace(env)) return Normalizar(env);
+
+            string? guardado = ServidorUsuario.LeerGuardado();
+            if (guardado != null) return Normalizar(guardado);
 
             foreach (string inicio in new[] { AppContext.BaseDirectory, Directory.GetCurrentDirectory() })
             {

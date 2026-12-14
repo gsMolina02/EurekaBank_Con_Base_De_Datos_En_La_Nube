@@ -24,49 +24,43 @@ if ($NuevaIP -match "^https?://") {
     $TargetUrl = "http://${HostPort}"
 }
 
+# Toda la configuracion queda por usuario de Windows, fuera de git (%APPDATA%\EurekaBankGR08): asi un commit
+# de un integrante no le cambia el servidor al otro. En el repositorio servidor_ip.txt, appsettings.json y
+# EurekaBankClient.cs se quedan con localhost.
+$UsuarioDir = Join-Path $env:APPDATA "EurekaBankGR08"
+$ArchivoClientes = Join-Path $UsuarioDir "servidor_TG24_REST_DOTNET.txt"
+$ArchivoPortal = Join-Path $UsuarioDir "portal_TG24_REST_DOTNET.json"
+$EsLocal = $TargetUrl -match '^http://(localhost|127\.0\.0\.1):5000$'
+
 Write-Host "======================================================================" -ForegroundColor Cyan
-Write-Host "  ACTUALIZANDO SERVIDOR RESTFUL .NET EN LOS 4 CLIENTES (GR08)" -ForegroundColor Cyan
+Write-Host "  CONFIGURANDO SERVIDOR RESTFUL .NET PARA ESTE USUARIO (GR08)" -ForegroundColor Cyan
 Write-Host "  Destino API REST: $TargetUrl/api/coreBancario" -ForegroundColor Yellow
+Write-Host "  Carpeta: $UsuarioDir" -ForegroundColor Yellow
 Write-Host "======================================================================" -ForegroundColor Cyan
 
 $utf8NoBom = New-Object System.Text.UTF8Encoding($false)
+New-Item -ItemType Directory -Force -Path $UsuarioDir | Out-Null
 
-# 1 y 2. CLIECONSO y CLIESC leen servidor_ip.txt (buscado hacia arriba desde el .exe)
-[System.IO.File]::WriteAllText((Join-Path $RootDir "servidor_ip.txt"), $TargetUrl, $utf8NoBom)
-Write-Host "[OK] servidor_ip.txt (Consola y Escritorio): $TargetUrl" -ForegroundColor Green
+# 1 y 2. CLIECONSO y CLIESC: mismo archivo que escribe su opcion "Cambiar servidor"
+#        (prioridad: variable EUREKABANK_API_URL > este archivo > servidor_ip.txt > localhost:5000)
+[System.IO.File]::WriteAllText($ArchivoClientes, $TargetUrl, $utf8NoBom)
+Write-Host "[OK] Consola y Escritorio: $TargetUrl" -ForegroundColor Green
 
-# 3. CLIWEB appsettings.json (BaseUrl = API consumida por el portal, ProxyTarget = destino de /api/coreBancario)
-if ($OmitirWeb) {
-    Write-Host "[--] CLIWEB sin cambios (el portal local es el origen del tunel y sigue usando localhost)." -ForegroundColor DarkGray
+# 3. CLIWEB: el portal carga este JSON encima de appsettings.json (BaseUrl = API que consume,
+#    ProxyTarget = destino de /api/coreBancario y /api/mashup)
+if ($OmitirWeb -or $EsLocal) {
+    if (Test-Path -LiteralPath $ArchivoPortal) { Remove-Item -LiteralPath $ArchivoPortal -Force }
+    Write-Host "[OK] Portal web: usa appsettings.json (http://localhost:5000)." -ForegroundColor Green
 } else {
-    $webDir = Join-Path $RootDir "04. CLIWEB\CLIWEB_EuBank_RESTDOTNET_GR08\CLIWEB_EuBank_RESTDOTNET_GR08"
-    $cliwebConfigs = @(
-        (Join-Path $webDir "appsettings.json"),
-        (Join-Path $webDir "appsettings.Development.json"),
-        (Join-Path $webDir "bin\Debug\net10.0\appsettings.json"),
-        (Join-Path $webDir "bin\Debug\net10.0\appsettings.Development.json")
-    )
-    foreach ($cfg in $cliwebConfigs) {
-        if (Test-Path $cfg) {
-            $c = [System.IO.File]::ReadAllText($cfg, [System.Text.Encoding]::UTF8)
-            $c = $c -replace '"BaseUrl":\s*"https?://[^"]+"', ('"BaseUrl": "' + $TargetUrl + '/"')
-            $c = $c -replace '"ProxyTarget":\s*"https?://[^"]+"', ('"ProxyTarget": "' + $TargetUrl + '"')
-            [System.IO.File]::WriteAllText($cfg, $c, $utf8NoBom)
-            Write-Host "[OK] Actualizado CLIWEB: $cfg" -ForegroundColor Green
-        }
-    }
+    $json = "{`r`n  ""RestServices"": {`r`n    ""BaseUrl"": ""$TargetUrl/"",`r`n    ""ProxyTarget"": ""$TargetUrl""`r`n  }`r`n}`r`n"
+    [System.IO.File]::WriteAllText($ArchivoPortal, $json, $utf8NoBom)
+    Write-Host "[OK] Portal web: $TargetUrl (reinicie INICIAR_WEB.bat si estaba abierto)" -ForegroundColor Green
 }
 
-# 4. CLIEMOV EurekaBankClient.cs (valor por defecto del campo Servidor de la app)
-$climovFile = Join-Path $RootDir "04. CLIEMOV\CLIMOV_EurekaBank_RESTDOTNET_GR08\CLIMOV_EurekaBank_RESTDOTNET_GR08\Services\EurekaBankClient.cs"
-if (Test-Path $climovFile) {
-    $c = [System.IO.File]::ReadAllText($climovFile, [System.Text.Encoding]::UTF8)
-    $c = $c -replace 'BaseUrl\s*\{\s*get;\s*set;\s*\}\s*=\s*"[^"]+";', ('BaseUrl { get; set; } = "' + $TargetUrl + '";')
-    [System.IO.File]::WriteAllText($climovFile, $c, $utf8NoBom)
-    Write-Host "[OK] Actualizado CLIMOV: $climovFile (recompile la app para aplicarlo)" -ForegroundColor Green
-}
+# 4. CLIEMOV: el servidor se escribe en el campo "Servidor" del login de la app y la app lo guarda
+Write-Host "[--] App movil: escriba $TargetUrl en el campo Servidor del login (la app lo recuerda)." -ForegroundColor Gray
 
 Write-Host "======================================================================" -ForegroundColor Cyan
-Write-Host "  Todos los clientes RESTful .NET apuntan ahora a: $TargetUrl" -ForegroundColor Green
+Write-Host "  Clientes RESTful .NET de este usuario apuntando a: $TargetUrl" -ForegroundColor Green
 Write-Host "  (La variable de entorno EUREKABANK_API_URL, si existe, tiene prioridad)" -ForegroundColor Gray
 Write-Host "======================================================================" -ForegroundColor Cyan
