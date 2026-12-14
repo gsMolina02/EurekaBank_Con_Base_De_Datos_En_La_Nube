@@ -72,7 +72,7 @@ public final class MashupMenu {
     private static int boton(Activity a, LinearLayout contenedor, int pos, int fondo, String texto, Class<?> destino) {
         Button b = new Button(a);
         b.setText(texto);
-        b.setAllCaps(false);
+        b.setAllCaps(true); // igual que los botones originales del menu
         b.setTextColor(Color.WHITE);
         b.setTextSize(16);
         b.setTypeface(Typeface.DEFAULT_BOLD);

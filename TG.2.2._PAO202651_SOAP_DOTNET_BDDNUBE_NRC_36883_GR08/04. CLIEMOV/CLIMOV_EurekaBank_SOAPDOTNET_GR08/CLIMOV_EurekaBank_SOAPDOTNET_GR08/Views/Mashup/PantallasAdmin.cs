@@ -81,12 +81,16 @@ namespace CLIMOV_EurekaBank_SOAPDOTNET_GR08.Views.Mashup
                     await Ctx.Api.CambiarEstadoEstablecimientoAsync(Ctx.Usuario, est.IdEstablecimiento, !est.Activo);
                     await RecargarAsync();
                 });
-                _lista.Children.Add(Tarjeta(
+                var contacto = string.Join(" • ", new[] { est.Direccion, est.Telefono, est.Correo }.Where(x => !string.IsNullOrWhiteSpace(x)));
+                var filas = new List<View>
+                {
                     Texto($"{est.IdEstablecimiento} - {est.NombreComercial}", 15, "#212121", true),
-                    Texto($"RUC {est.IdentificacionTributaria} • cuenta {est.IdCuentaReceptora}", 12, "#616161"),
-                    Texto(string.Join(" • ", new[] { est.Direccion, est.Telefono, est.Correo }.Where(x => !string.IsNullOrWhiteSpace(x))), 12, "#757575"),
-                    Texto(est.Activo ? "ACTIVO" : "INACTIVO", 12, est.Activo ? "#2E7D32" : "#C62828", true),
-                    cambiar));
+                    Texto($"RUC {est.IdentificacionTributaria} • cuenta {est.IdCuentaReceptora}", 12, "#616161")
+                };
+                if (contacto.Length > 0) filas.Add(Texto(contacto, 12, "#757575")); // sin linea vacia si no hay datos de contacto
+                filas.Add(Texto(est.Activo ? "ACTIVO" : "INACTIVO", 12, est.Activo ? "#2E7D32" : "#C62828", true));
+                filas.Add(cambiar);
+                _lista.Children.Add(Tarjeta(filas.ToArray()));
             }
         }
     }
@@ -219,7 +223,7 @@ namespace CLIMOV_EurekaBank_SOAPDOTNET_GR08.Views.Mashup
                     Texto(Dinero(s.Importe, s.Moneda) + (string.IsNullOrWhiteSpace(s.Descripcion) ? "" : " • " + s.Descripcion), 14, "#1565C0", true),
                     Texto($"Creada {Fecha(s.FechaCreacionUtc)} • vence {Fecha(s.FechaExpiracionUtc)}", 12, "#757575"),
                     Texto(s.Estado, 12, ColorEstado(s.Estado), true));
-                var acciones = new HorizontalStackLayout { Spacing = 8 };
+                var acciones = new List<Button>();
                 if (string.Equals(s.Estado, "PENDIENTE", StringComparison.OrdinalIgnoreCase))
                 {
                     var ver = Boton("Ver QR");
@@ -233,16 +237,26 @@ namespace CLIMOV_EurekaBank_SOAPDOTNET_GR08.Views.Mashup
                         await DisplayAlert("Solicitud", "Solicitud cancelada.", "Aceptar");
                         await RecargarAsync();
                     });
-                    acciones.Children.Add(ver);
-                    acciones.Children.Add(cancelar);
+                    acciones.Add(ver);
+                    acciones.Add(cancelar);
                 }
                 if (!string.IsNullOrWhiteSpace(s.ReferenciaPago))
                 {
                     var comprobante = Boton("Ver comprobante", "#E8F5E9", "#2E7D32");
                     comprobante.Clicked += (a, e) => Ir(new ComprobanteScreen(Ctx, s.ReferenciaPago!));
-                    acciones.Children.Add(comprobante);
+                    acciones.Add(comprobante);
                 }
-                if (acciones.Children.Count > 0) ((VerticalStackLayout)tarjeta.Content!).Children.Add(acciones);
+                if (acciones.Count > 0)
+                {
+                    // Botones en columnas iguales que ocupan todo el ancho, como el resto de botones.
+                    var fila = new Grid { ColumnSpacing = 8 };
+                    for (var i = 0; i < acciones.Count; i++)
+                    {
+                        fila.ColumnDefinitions.Add(new ColumnDefinition(GridLength.Star));
+                        fila.Add(acciones[i], i, 0);
+                    }
+                    ((VerticalStackLayout)tarjeta.Content!).Children.Add(fila);
+                }
                 _lista.Children.Add(tarjeta);
             }
         }
