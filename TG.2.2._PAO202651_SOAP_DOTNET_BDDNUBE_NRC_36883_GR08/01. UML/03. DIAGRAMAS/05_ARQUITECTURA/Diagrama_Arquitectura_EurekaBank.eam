@@ -6253,7 +6253,7 @@ DATY 0 Arial,8,N</a:FontList>
 </c:Object>
 </o:DatabaseSymbol>
 <o:TextSymbol Id="o49">
-<a:Text>ADO.NET / EF6 (TCP 3306)</a:Text>
+<a:Text>ADO.NET SqlClient TLS (TCP 1433)</a:Text>
 <a:CreationDate>1779056316</a:CreationDate>
 <a:ModificationDate>1779056316</a:ModificationDate>
 <a:Rect>((25958,-219), (30757,3380))</a:Rect>
@@ -6301,8 +6301,8 @@ DATY 0 Arial,8,N</a:FontList>
 <c:Databases>
 <o:Database Id="o19">
 <a:ObjectID>07CF6344-268E-429C-8CC3-6BB09F8FD95C</a:ObjectID>
-<a:Name>eurekabank_mysql</a:Name>
-<a:Code>eurekabank_mysql</a:Code>
+<a:Name>AWS RDS SQL Server (eurekabank)</a:Name>
+<a:Code>AWS RDS SQL Server (eurekabank)</a:Code>
 <a:CreationDate>1765328491</a:CreationDate>
 <a:Creator>Grupo 08 (Molina - Tituaña)</a:Creator>
 <a:ModificationDate>1779056316</a:ModificationDate>

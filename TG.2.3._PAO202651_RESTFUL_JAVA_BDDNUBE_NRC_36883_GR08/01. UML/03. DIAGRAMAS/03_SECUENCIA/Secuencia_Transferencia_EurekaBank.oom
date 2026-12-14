@@ -1748,7 +1748,7 @@ DISPNAME 0 Arial,8,U</a:FontList>
 <c:Model.Objects>
 <o:UMLObject Id="o29">
 <a:ObjectID>A48CB8E5-F9C1-4ABC-A86A-FD9947BC36D4</a:ObjectID>
-<a:Name>BDD MySQL (EurekaBank)</a:Name>
+<a:Name>AWS RDS MySQL (EurekaBank)</a:Name>
 <a:Code>BDD</a:Code>
 <a:CreationDate>1765325098</a:CreationDate>
 <a:Creator>Grupo 08 (Molina - Tituaña)</a:Creator>

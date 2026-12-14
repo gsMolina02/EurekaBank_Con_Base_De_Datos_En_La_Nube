@@ -6253,7 +6253,7 @@ DATY 0 Arial,8,N</a:FontList>
 </c:Object>
 </o:DatabaseSymbol>
 <o:TextSymbol Id="o49">
-<a:Text>ADO.NET / MySqlConnector (TCP 3306)</a:Text>
+<a:Text>ADO.NET / ADO.NET SqlClient TLS (TCP 1433)</a:Text>
 <a:CreationDate>1779056316</a:CreationDate>
 <a:ModificationDate>1779056316</a:ModificationDate>
 <a:Rect>((25958,-219), (30757,3380))</a:Rect>
