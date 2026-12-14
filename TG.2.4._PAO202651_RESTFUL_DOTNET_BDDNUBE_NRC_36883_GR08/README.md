@@ -65,7 +65,7 @@ Las operaciones se ejecutan en una transacción ACID (`WITH (UPDLOCK, ROWLOCK)`,
 
 ## MASHUP (taller MASHUP EurekaBank DOTNET_SQL)
 
-Integra tres servicios externos en el **portal web** (los clientes de consola, escritorio y móvil no cambian):
+Integra tres servicios externos en el **portal web** y en la **app móvil** (los clientes de consola y escritorio no cambian; ver "MASHUP en la app móvil"):
 
 1. **Conversión de divisas** con [Frankfurter API v2](https://api.frankfurter.dev) (`/v2/rate/{origen}/{destino}`). Es informativa: no modifica saldos ni registra movimientos.
 2. **Pagos con QR dinámico**: el establecimiento genera una solicitud con token aleatorio de 64 caracteres, importe y vencimiento de 10 minutos; el cliente escanea el QR (html5-qrcode), confirma con una de sus cuentas y obtiene un comprobante. Débito y crédito se hacen en una sola transacción SQL Server (`READ COMMITTED`) con bloqueo pesimista `WITH (UPDLOCK, ROWLOCK, HOLDLOCK)` (cuentas bloqueadas en orden ascendente), clave de idempotencia y movimientos `011` (Pago QR - Salida) / `012` (Pago QR - Ingreso).
@@ -125,3 +125,22 @@ Errores: `400` regla de negocio, `403` acceso denegado, `404` no encontrado, `50
 | stiven / stiven123 | Cliente `00006` | `00200001` |
 | daniela / daniela123 | Cliente `00007` | `00200002` |
 | — | Comercio "Supermercado Los Andes" (cliente `00009`) | `00300001` (receptora) |
+
+## MASHUP en la app móvil
+
+La app MAUI `CLIMOV_EurekaBank_RESTDOTNET_GR08` consume las mismas rutas de `/api/mashup` (no se agregó nada al servidor). Al iniciar sesión, el menú lateral agrega la sección **MASHUP** según el rol que devuelve `/perfil/{usuario}`:
+
+| Rol | Opciones |
+|-----|----------|
+| Cliente | Pagar con QR, Historial de pagos QR, Divisas, Agencias |
+| Administrador (`MONSTER`) | Establecimientos (registrar, activar/desactivar), Generar QR, Solicitudes (ver QR, cancelar, ver comprobante), Divisas, Agencias |
+
+- **Pagar con QR:** cámara (`ZXing.Net.Maui`) o, como respaldo, pegar/escribir la URL `/PagosQR/Resolver/{token}` o el token de 64 caracteres. La pantalla de confirmación muestra el comercio y el **importe que fija el servidor**; el cliente solo elige la cuenta origen. La app genera una clave de idempotencia (`Guid`) por solicitud y la **reutiliza si se reintenta** el pago, así un doble toque o un corte de red no cobra dos veces. Luego muestra el comprobante; el historial se puede filtrar por cuenta.
+- **Generar QR (admin):** importe entre 0.01 y 100000; muestra la imagen del QR (`QRCoder`), el token y la URL del portal web (puerto `5250`), con botón para copiarla.
+- **Divisas:** Frankfurter v2 se llama directamente desde la app (cantidad manual o saldo de una cuenta propia). Es informativa: no modifica saldos.
+- **Agencias:** `WebView` con `Resources/Raw/agencias_movil.html` (Leaflet + **OSRM Table** para la agencia más conveniente + **OSRM Route** con rutas alternativas, la misma lógica que el portal), con la ubicación GPS del celular o la ubicación de prueba de la ESPE.
+- **Paquetes NuGet nuevos:** `ZXing.Net.Maui.Controls` 0.10.4 y `QRCoder` 1.9.0. `MauiProgram.cs` registra `.UseBarcodeReader()`.
+- **Permisos (`Platforms/Android/AndroidManifest.xml`):** `CAMERA`, `ACCESS_FINE_LOCATION` y `ACCESS_COARSE_LOCATION`; cámara y GPS se declaran como no obligatorios. Se piden en tiempo de ejecución la primera vez que se usan.
+- **Conexión:** no cambia. `INICIAR_MOVIL.bat` ya redirige con `adb reverse` los puertos `5000` (servidor) y `5250` (portal). El mapa, OSRM y Frankfurter necesitan internet en el celular.
+- **Emulador con poco espacio:** el APK Debug es grande; para instalarlo en un emulador x64 conviene compilar en Release solo para esa arquitectura (unos 28 MB):
+  `dotnet build -c Release -f net10.0-android -p:RuntimeIdentifiers=android-x64 -p:AndroidPackageFormats=apk`

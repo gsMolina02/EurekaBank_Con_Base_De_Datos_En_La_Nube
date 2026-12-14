@@ -25,9 +25,14 @@
   <ItemGroup>
     <PackageReference Include="Microsoft.Maui.Controls" Version="$(MauiVersion)" />
     <PackageReference Include="Microsoft.Extensions.Logging.Debug" Version="10.0.0" />
+    <!-- MASHUP: lectura del QR con la camara (ZXing.Net.Maui) e imagen del QR de cobro (QRCoder) -->
+    <PackageReference Include="ZXing.Net.Maui.Controls" Version="0.10.4" />
+    <PackageReference Include="QRCoder" Version="1.9.0" />
   </ItemGroup>
   <ItemGroup>
     <MauiImage Include="Resources\Images\*.png" />
     <EmbeddedResource Include="Resources\Images\*.png" />
+    <!-- MASHUP: mapa de agencias (Leaflet + OSRM) que se abre en un WebView -->
+    <MauiAsset Include="Resources\Raw\**" LogicalName="%(RecursiveDir)%(Filename)%(Extension)" />
   </ItemGroup>
 </Project>

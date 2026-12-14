@@ -1,9 +1,13 @@
-<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
     <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE"> </uses-permission>
+    <!-- MASHUP: camara para leer el QR de cobro (ZXing) -->
+    <uses-permission android:name="android.permission.CAMERA" />
+    <uses-feature android:name="android.hardware.camera" android:required="false" />
     <application
         android:networkSecurityConfig="@xml/network_security_config"
         android:allowBackup="true"
@@ -42,5 +46,20 @@
             android:name="ec.edu.monster.servicio.TransferenciaActivity">
 
         </activity>
+        <!-- MASHUP: pagos QR, divisas, agencias y administracion de establecimientos -->
+        <activity android:name="ec.edu.monster.mashup.PagarQRActivity" />
+        <activity android:name="ec.edu.monster.mashup.ConfirmarPagoActivity" />
+        <activity android:name="ec.edu.monster.mashup.ComprobanteActivity" />
+        <activity android:name="ec.edu.monster.mashup.HistorialPagosActivity" />
+        <activity android:name="ec.edu.monster.mashup.DivisasActivity" />
+        <activity android:name="ec.edu.monster.mashup.AgenciasActivity" />
+        <activity android:name="ec.edu.monster.mashup.AdminEstablecimientosActivity" />
+        <activity android:name="ec.edu.monster.mashup.QRImagenActivity" />
+        <activity android:name="ec.edu.monster.mashup.AdminPagosActivity" />
+        <!-- Escaner ZXing en vertical -->
+        <activity
+            android:name="com.journeyapps.barcodescanner.CaptureActivity"
+            android:screenOrientation="fullSensor"
+            tools:replace="screenOrientation" />
     </application>
 </manifest>

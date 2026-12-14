@@ -1,5 +1,8 @@
 using CLIMOV_EurekaBank_SOAPDOTNET_GR08.Helpers;
+using CLIMOV_EurekaBank_SOAPDOTNET_GR08.Models.Mashup;
 using CLIMOV_EurekaBank_SOAPDOTNET_GR08.Services;
+using CLIMOV_EurekaBank_SOAPDOTNET_GR08.Services.Mashup;
+using CLIMOV_EurekaBank_SOAPDOTNET_GR08.Views.Mashup;
 using Microsoft.Maui.Controls.Shapes;
 
 namespace CLIMOV_EurekaBank_SOAPDOTNET_GR08.Views
@@ -12,6 +15,7 @@ namespace CLIMOV_EurekaBank_SOAPDOTNET_GR08.Views
         private string _titular;
         private List<string> _cuentasAsignadas;
         private string _rol;
+        private MashupContexto? _mashup;
 
         public MenuFlyoutPage(EurekaBankClient client, string user, MainFlyoutPage flyoutPage)
         {
@@ -30,6 +34,22 @@ namespace CLIMOV_EurekaBank_SOAPDOTNET_GR08.Views
 
             Content = BuildContent();
             _ = CargarInfoDesdeBDAsync();
+            _ = CargarPerfilMashupAsync();
+        }
+
+        /// <summary>MASHUP: el rol (Cliente / Administrador) lo decide el servidor (MashupService.ObtenerPerfil).</summary>
+        private async Task CargarPerfilMashupAsync()
+        {
+            try
+            {
+                PerfilDto perfil = await new MashupApi().PerfilAsync(_user);
+                _mashup = new MashupContexto(_flyoutPage, _user, perfil);
+                MainThread.BeginInvokeOnMainThread(() => { Content = BuildContent(); });
+            }
+            catch (Exception ex)
+            {
+                System.Diagnostics.Debug.WriteLine($"[MenuFlyoutPage] Perfil MASHUP no disponible: {ex.Message}");
+            }
         }
 
         private async Task CargarInfoDesdeBDAsync()
@@ -215,7 +235,47 @@ namespace CLIMOV_EurekaBank_SOAPDOTNET_GR08.Views
                 "Depósito, Retiro o Transferencia",
                 () => _flyoutPage.NavigateTo(new NewMovementScreen(_client, primeraCuenta, _flyoutPage, isDirectMenu: true))));
 
+            AgregarMenuMashup(stack);
+
             return stack;
+        }
+
+        // ------------------------------------------------------------ MASHUP (segun el rol del servidor)
+        private void AgregarMenuMashup(VerticalStackLayout stack)
+        {
+            if (_mashup == null) return;
+            var ctx = _mashup;
+            var perfil = ctx.Perfil;
+
+            stack.Children.Add(new Label
+            {
+                Text = "MASHUP" + (perfil.EsAdministrador ? " • ESTABLECIMIENTO" : perfil.EsCliente ? " • CLIENTE" : ""),
+                FontSize = 11,
+                FontAttributes = FontAttributes.Bold,
+                TextColor = Color.FromArgb("#1565C0"),
+                Margin = new Thickness(4, 10, 0, 0)
+            });
+
+            if (perfil.EsCliente)
+            {
+                stack.Children.Add(CreateMenuItem("📷", "Pagar con QR", "Escanear el QR de un establecimiento",
+                    () => _flyoutPage.NavigateTo(new PagarQRScreen(ctx))));
+                stack.Children.Add(CreateMenuItem("🧾", "Historial de pagos QR", "Comprobantes de mis pagos",
+                    () => _flyoutPage.NavigateTo(new HistorialPagosScreen(ctx))));
+            }
+            if (perfil.EsAdministrador)
+            {
+                stack.Children.Add(CreateMenuItem("🏪", "Establecimientos", "Registrar, activar o desactivar",
+                    () => _flyoutPage.NavigateTo(new EstablecimientosScreen(ctx))));
+                stack.Children.Add(CreateMenuItem("🔳", "Generar QR de cobro", "Solicitud de pago con QR dinámico",
+                    () => _flyoutPage.NavigateTo(new GenerarQRScreen(ctx))));
+                stack.Children.Add(CreateMenuItem("📋", "Solicitudes de cobro", "Ver QR o cancelar solicitudes",
+                    () => _flyoutPage.NavigateTo(new SolicitudesScreen(ctx))));
+            }
+            stack.Children.Add(CreateMenuItem("💱", "Conversión de divisas", "Tipos de cambio (Frankfurter)",
+                () => _flyoutPage.NavigateTo(new DivisasScreen(ctx))));
+            stack.Children.Add(CreateMenuItem("📍", "Agencias", "Mapa y rutas (OpenStreetMap + OSRM)",
+                () => _flyoutPage.NavigateTo(new AgenciasScreen(ctx))));
         }
 
         private Border CreateMenuItem(string icon, string title, string subtitle, Action onClick)

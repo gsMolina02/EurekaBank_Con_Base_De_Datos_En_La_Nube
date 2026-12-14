@@ -4,7 +4,9 @@ import android.app.AlertDialog
 import android.content.Intent
 import android.os.Bundle
 import android.widget.Button
+import android.widget.LinearLayout
 import androidx.appcompat.app.AppCompatActivity
+import ec.edu.monster.mashup.MashupMenu
 import ec.edu.monster.servicio.DepósitoActivity
 import ec.edu.monster.servicio.LoginActivity
 import ec.edu.monster.servicio.MovimientoActivity
@@ -40,6 +42,10 @@ class MainActivity : AppCompatActivity() {
         findViewById<Button>(R.id.btnCerrarSesion).setOnClickListener {
             confirmarCerrarSesion()
         }
+
+        // MASHUP: opciones segun el rol que devuelve el servidor (WSMashup.perfil)
+        MashupMenu.agregar(this, intent.getStringExtra("usuario"), findViewById<LinearLayout>(R.id.linearLayout2),
+            findViewById(R.id.btnCerrarSesion), R.drawable.button_background)
     }
 
     override fun onBackPressed() {

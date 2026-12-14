@@ -102,7 +102,7 @@ El MASHUP integra tres servicios externos con EurekaBank sobre la misma base `eu
 2. **Pagos con código QR:** el cliente escanea el QR del comercio (cámara con `html5-qrcode` o imagen) y el servidor debita y acredita en una sola transacción ACID, con clave de idempotencia.
 3. **Localizador de agencias:** mapa Leaflet/OpenStreetMap, geolocalización del navegador y rutas con OSRM.
 
-La lógica (entidades JPA, repositorios y transacciones) vive en el servidor SOAP, con **Hibernate 7 + JPA** (jars en `WEB-INF/lib`, `persistence.xml` con la unidad `EurekaBankPU`). Lo que ya existía con JDBC no cambió. El cliente web solo tiene Servlets + JSP y llama a Frankfurter, Leaflet y OSRM desde el navegador o el servlet. La interfaz del MASHUP está solo en el cliente web.
+La lógica (entidades JPA, repositorios y transacciones) vive en el servidor SOAP, con **Hibernate 7 + JPA** (jars en `WEB-INF/lib`, `persistence.xml` con la unidad `EurekaBankPU`). Lo que ya existía con JDBC no cambió. El cliente web solo tiene Servlets + JSP y llama a Frankfurter, Leaflet y OSRM desde el navegador o el servlet. La interfaz del MASHUP está en el cliente web y en la app móvil (ver "MASHUP en la app móvil").
 
 ### Orden de los scripts SQL
 
@@ -155,3 +155,22 @@ Los enlaces del MASHUP aparecen en la barra de `index.jsp` después de "Transfer
 | MONSTER | MONSTER9 | Administrador |
 
 Prueba rápida: inicia sesión como `stiven`, abre "Pagar mediante QR" y usa el token `a3f15d8e-9a21-4e72-8d51-3c7f6b2a91d0` (Supermercado Los Andes). Luego revisa el comprobante, el historial y, como `MONSTER`, la anulación en "Administración QR".
+
+## MASHUP en la app móvil
+
+La app Android `SoapClienteMovil` consume el servicio `WSMashup` (`/WS_EurekaBank_SOAP/WSMashup`) con ksoap2, sin cambios en el servidor. Al entrar, el menú principal agrega la sección **MASHUP** según el rol que devuelve `perfil`:
+
+| Rol | Opciones |
+|-----|----------|
+| Cliente | Pagar con QR, Historial de pagos QR, Conversión de divisas, Agencias (mapa y rutas) |
+| Administrador (`MONSTER`) | Establecimientos y QR, Pagos QR (anular), Conversión de divisas, Agencias (mapa y rutas) |
+
+- **Pagar con QR:** cámara (`zxing-android-embedded`) o, como respaldo, pegar/escribir `EUREKABANK|PAY|<token>` o solo el token (UUID). La app muestra los datos del comercio que devuelve el servidor (`identificarComercio`), el cliente elige la cuenta origen y **escribe el importe** (mayor que cero, máximo dos decimales), igual que en el cliente web Java. Cada intento de pago lleva una clave de idempotencia (UUID) que se **reutiliza si se reintenta** (también tras girar la pantalla); si el servidor responde `DUPLICADO`, la app avisa que el pago ya se registró. Luego muestra el comprobante y el historial de pagos QR.
+- **Establecimientos y QR (admin):** registrar establecimiento (RUC de 13 dígitos y cuenta receptora; el servidor genera su QR), ver la imagen del QR vigente (`contenidoCodigoQR`, dibujada con ZXing) y generar uno nuevo. **Pagos QR (admin):** lista de pagos y anulación (reverso).
+- **Divisas:** Frankfurter v2 se llama directamente desde la app (cantidad manual o saldo de una cuenta propia). Es informativa: no modifica saldos.
+- **Agencias:** `WebView` con `assets/agencias_movil.html` (Leaflet + **OSRM Table** para la agencia más conveniente + **OSRM Route** con rutas alternativas), con la ubicación GPS del celular o la ubicación de prueba de la ESPE. Las agencias vienen de `listarAgencias`.
+- **Modelo Java vs. .NET:** el servidor Java usa un **QR estático por establecimiento** y el cliente escribe el importe; no tiene solicitudes con vencimiento, ni cancelación, ni activar/desactivar establecimientos. La app refleja exactamente lo que ofrece el servidor y el cliente web Java (no se modificó el servidor).
+- **Dependencia nueva (`app/build.gradle`):** `com.journeyapps:zxing-android-embedded:4.3.0`.
+- **Permisos (`AndroidManifest.xml`):** se agregó `CAMERA` (cámara declarada como no obligatoria); la ubicación ya estaba declarada. También se declaran las actividades del paquete `ec.edu.monster.mashup` y la `CaptureActivity` del escáner.
+- **Conexión:** no cambia. El MASHUP usa el mismo host configurado en el login (`127.0.0.1:8080` con `adb reverse`, IP local o túnel Cloudflare); `INICIAR_MOVIL.bat` ya redirige el puerto 8080. El mapa, OSRM y Frankfurter necesitan internet en el celular.
+- **Código:** `ec/edu/monster/ws/MashupApiClient.java` (ksoap2; los SOAP Fault se muestran como mensaje) y el paquete `ec/edu/monster/mashup/` (pantallas). En `MainActivity.kt` solo se agregó la llamada `MashupMenu.agregar(...)`; login, movimientos, depósito, retiro y transferencia no cambiaron.

@@ -1,0 +1,18 @@
+{
+  "providerId": "Microsoft.Tools.ServiceModel.Svcutil",
+  "version": "8.0.0",
+  "options": {
+    "inputs": [
+      "http://localhost:62278/Services/MashupService.svc"
+    ],
+    "collectionTypes": [
+      "System.Array"
+    ],
+    "namespaceMappings": [
+      "*, MashupServiceRef"
+    ],
+    "outputFile": "Reference.cs",
+    "targetFramework": "net9.0",
+    "typeReuseMode": "All"
+  }
+}

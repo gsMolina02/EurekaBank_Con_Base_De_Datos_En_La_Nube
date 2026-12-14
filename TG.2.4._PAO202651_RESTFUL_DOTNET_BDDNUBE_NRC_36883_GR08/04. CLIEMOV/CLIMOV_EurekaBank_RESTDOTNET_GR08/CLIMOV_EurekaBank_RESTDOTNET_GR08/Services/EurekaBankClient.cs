@@ -22,7 +22,10 @@ namespace CLIMOV_EurekaBank_RESTDOTNET_GR08.Services
         /// "http(s)://host[:puerto]/api/coreBancario/". Sin puerto en http se asume 5000 (Kestrel);
         /// una URL https de tunel se usa tal cual (el portal web reenvia /api/coreBancario al servidor).
         /// </summary>
-        private static string ApiRoot()
+        private static string ApiRoot() => ServidorRaiz() + "/api/coreBancario/";
+
+        /// <summary>"http(s)://host:puerto" del servidor REST (sin barra final). Tambien lo usa el MASHUP (/api/mashup).</summary>
+        public static string ServidorRaiz()
         {
             string v = (BaseUrl ?? "").Trim().TrimEnd('/');
             int idx = v.IndexOf("/api/", StringComparison.OrdinalIgnoreCase);
@@ -37,7 +40,7 @@ namespace CLIMOV_EurekaBank_RESTDOTNET_GR08.Services
             {
                 v = $"{uri.Scheme}://{uri.Host}:{PuertoPorDefecto}";
             }
-            return v.TrimEnd('/') + "/api/coreBancario/";
+            return v.TrimEnd('/');
         }
 
         private static async Task<T?> GetAsync<T>(string ruta)
