@@ -27,7 +27,7 @@
 
 ## Trabajar en la misma red local (Cambiar servidor)
 
-- **Cambiar servidor (red local, sin túnel):** la consola muestra *1. Iniciar sesión / 2. Cambiar servidor / 3. Salir* antes del login; el escritorio tiene el enlace **⚙ Cambiar servidor** debajo del botón *Ingresar*. Muestran el servidor actual y su origen, piden la IP del equipo servidor (por ejemplo `192.168.100.10`), la validan, prueban la conexión y la guardan para la próxima vez. Con solo la IP se usa el puerto `5150`; también aceptan `IP:puerto` o una URL completa. *Borrar IP guardada* vuelve a la configuración del proyecto.
+- **Cambiar servidor (red local):** la consola muestra *1. Iniciar sesión / 2. Cambiar servidor / 3. Salir* antes del login; el escritorio tiene el enlace **⚙ Cambiar servidor** debajo del botón *Ingresar*. Muestran el servidor actual y su origen, piden la IP del equipo servidor (por ejemplo `192.168.100.10`), la validan, prueban la conexión y la guardan para la próxima vez. Con solo la IP se usa el puerto `5150`; también aceptan `IP:puerto` o una URL completa. *Borrar IP guardada* vuelve a la configuración del proyecto.
 - **Dónde se guarda:** por usuario de Windows en `%APPDATA%\EurekaBankGR08\servidor_TG22_SOAP_DOTNET.txt`, fuera del repositorio (cada laptop tiene la suya). La opción `[8]` (`CAMBIAR_IP_SERVIDOR.bat`) también lo escribe. Prioridad: IP guardada → `App.config` del cliente.
 - **Equipo servidor:** ejecutar `04. Servidor/DESBLOQUEAR_FIREWALL.bat` como administrador (muestra la IPv4; también aparece con `ipconfig`) e iniciar `INICIAR_SERVIDOR_SOAP.bat` **y** `04. CLIWEB/INICIAR_WEB.bat`: con solo la IP los clientes usan el portal web (puerto `5150`), que reenvía `/Services/*` a IIS Express (`localhost:62278`). Con `localhost` se usa directamente el puerto `62278`.
 - **Equipo cliente:** abrir la consola o el escritorio, elegir **Cambiar servidor** y escribir la IP del equipo servidor.
@@ -87,7 +87,7 @@ Notas de compilación y ejecución:
 
 - **Roles:** es **Administrador** quien tiene el permiso activo del módulo 2 ("Tablas"); es **Cliente** el usuario cuyo empleado tiene los mismos nombres que un registro de `Cliente`. Se usa la sesión del login existente.
 - **Estilos:** Tailwind (igual que el resto del portal) en lugar del Bootstrap de los ejemplos del taller.
-- **Cámara y geolocalización** requieren un contexto seguro: `http://localhost` o HTTPS (por ejemplo el túnel Cloudflare). Sin cámara se puede subir una foto del QR o pegar la URL; sin GPS existe el botón "Usar ubicación de prueba (ESPE Sangolquí)".
+- **Cámara y geolocalización** requieren un contexto seguro: `http://localhost` o HTTPS. Sin cámara se puede subir una foto del QR o pegar la URL; sin GPS existe el botón "Usar ubicación de prueba (ESPE Sangolquí)".
 - La URL del QR se arma con el host desde el que se abrió el portal: para pagar desde el celular, genere el QR entrando por la URL pública.
 - Variables de entorno: `EUREKABANK_AWS_CONNECTION_STRING` (servidor) y `EUREKABANK_SOAP_URL` (cliente web → servidor SOAP).
 

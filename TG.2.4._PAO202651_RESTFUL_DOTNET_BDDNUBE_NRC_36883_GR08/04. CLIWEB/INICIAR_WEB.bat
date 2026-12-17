@@ -24,6 +24,12 @@ if not exist "%WEB_DIR%" (
 
 cd /d "%WEB_DIR%"
 echo Iniciando servidor web Kestrel...
+echo.
+echo   Desde otra laptop de la misma red local, use la IP de este equipo:
+powershell -NoProfile -Command "$v = @(Get-NetAdapter | Where-Object { $_.InterfaceDescription -match 'VirtualBox|Hyper-V|VMware|WSL|Loopback' } | ForEach-Object { $_.ifIndex }); Get-NetIPAddress -AddressFamily IPv4 | Where-Object { $_.AddressState -in 'Preferred','Deprecated' -and $_.IPAddress -notlike '127.*' -and $_.IPAddress -notlike '169.254.*' -and $_.InterfaceAlias -notlike 'vEthernet*' -and $v -notcontains $_.InterfaceIndex } | ForEach-Object { Write-Host ('   - IP ' + $_.IPAddress + '  ->  http://' + $_.IPAddress + ':5250/  [' + $_.InterfaceAlias + ']') }"
+echo   El portal web y los QR del MASHUP en el celular usan este puerto 5250.
+echo   Si no conecta, ejecute 04. Servidor\DESBLOQUEAR_FIREWALL.bat como administrador.
+echo.
 start "" "http://localhost:5250"
 dotnet run
 pause

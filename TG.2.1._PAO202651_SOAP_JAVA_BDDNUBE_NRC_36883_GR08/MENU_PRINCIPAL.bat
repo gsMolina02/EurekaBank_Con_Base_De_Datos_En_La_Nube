@@ -16,7 +16,6 @@ echo   [3] WEB        : Abrir Portal Web JSP (04. CLIWEB)
 echo   [4] MOVIL      : Gestionar Cliente Android ksoap2 (04. CLIEMOV)
 echo   [5] FIREWALL   : Desbloquear Puertos LAN para otra Laptop (04. Servidor)
 echo   [6] CELULAR    : Conectar Celular Inalambrico Wi-Fi (04. CLIEMOV)
-echo   [7] TUNEL      : Iniciar Puente Cloudflare con Web (04. Servidor)
 echo   [8] CONFIG IP  : Cambiar IP / URL del Servidor en los clientes
 echo   [A] AWS RDS    : Configurar Endpoint y Credenciales de AWS RDS MySQL
 echo   [9] Salir
@@ -31,7 +30,6 @@ if /i "%op%"=="3" ( start "EurekaBank SOAP - Web JSP" "%ROOT%04. CLIWEB\INICIAR_
 if /i "%op%"=="4" ( start "EurekaBank SOAP - Movil" "%ROOT%04. CLIEMOV\INICIAR_MOVIL.bat" & goto menu )
 if /i "%op%"=="5" ( call "%ROOT%04. Servidor\DESBLOQUEAR_FIREWALL.bat" & goto menu )
 if /i "%op%"=="6" ( call "%ROOT%04. CLIEMOV\CONECTAR_CELULAR_WIFI.bat" & goto menu )
-if /i "%op%"=="7" ( start "EurekaBank SOAP - Tunel Cloudflare" "%ROOT%04. Servidor\INICIAR_TUNEL_CLOUD.bat" & goto menu )
 if /i "%op%"=="8" ( call "%ROOT%CAMBIAR_IP_SERVIDOR.bat" & goto menu )
 if /i "%op%"=="A" ( call "%ROOT%CONFIGURAR_AWS_RDS.bat" & goto menu )
 if /i "%op%"=="9" ( exit /b )

@@ -1,8 +1,6 @@
 param(
     [Parameter(Mandatory=$false)]
-    [string]$NuevaIP = "localhost",
-    # El tunel Cloudflare apunta al portal web local: ese portal debe seguir usando localhost:5000
-    [switch]$OmitirWeb
+    [string]$NuevaIP = "localhost"
 )
 
 $ErrorActionPreference = "SilentlyContinue"
@@ -16,8 +14,6 @@ if ($NuevaIP -eq "") { $NuevaIP = "localhost" }
 
 if ($NuevaIP -match "^https?://") {
     $TargetUrl = $NuevaIP
-} elseif ($NuevaIP -match "\.trycloudflare\.com$") {
-    $TargetUrl = "https://$NuevaIP"
 } else {
     # Solo host o IP: se asume el puerto 5000 de la API REST (Kestrel)
     $HostPort = if ($NuevaIP -match ":\d+$") { $NuevaIP } else { "${NuevaIP}:5000" }
@@ -48,7 +44,7 @@ Write-Host "[OK] Consola y Escritorio: $TargetUrl" -ForegroundColor Green
 
 # 3. CLIWEB: el portal carga este JSON encima de appsettings.json (BaseUrl = API que consume,
 #    ProxyTarget = destino de /api/coreBancario y /api/mashup)
-if ($OmitirWeb -or $EsLocal) {
+if ($EsLocal) {
     if (Test-Path -LiteralPath $ArchivoPortal) { Remove-Item -LiteralPath $ArchivoPortal -Force }
     Write-Host "[OK] Portal web: usa appsettings.json (http://localhost:5000)." -ForegroundColor Green
 } else {

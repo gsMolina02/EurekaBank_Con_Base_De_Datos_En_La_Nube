@@ -35,7 +35,6 @@ Las operaciones se ejecutan en una transacción ACID (`WITH (UPDLOCK, ROWLOCK)`,
 
 - .NET SDK 10
 - Workload de .NET MAUI y Android SDK (solo para el cliente móvil)
-- `cloudflared` (opcional, solo para el túnel público)
 
 ## Configuración rápida de AWS RDS (SQL Server)
 
@@ -57,13 +56,13 @@ La dirección del servidor se guarda **por usuario de Windows**, fuera del repos
 | `portal_TG24_REST_DOTNET.json` | Portal web (puerto `5250`): a qué API reenvía | `CAMBIAR_IP_SERVIDOR.bat` (opción `[8]`) |
 
 - **Prioridad en consola y escritorio:** variable de entorno `EUREKABANK_API_URL` → IP guardada en `%APPDATA%` → `servidor_ip.txt` del proyecto → `http://localhost:5000`.
-- **Cambiar servidor:** la consola muestra el menú *1. Iniciar sesión / 2. Cambiar servidor / 3. Salir* antes del login; el escritorio tiene el enlace **⚙ Cambiar servidor** debajo del botón *Ingresar*. Los dos muestran el servidor actual y su origen, piden la IP (por ejemplo `192.168.100.10`), la validan, prueban la conexión (`GET /api/coreBancario/cuentas`) y la guardan. Con solo la IP se usa el puerto `5000`. También aceptan `IP:puerto` o una URL completa (`https://xxx.trycloudflare.com`). La opción *Borrar IP guardada* vuelve a `servidor_ip.txt`.
+- **Cambiar servidor:** la consola muestra el menú *1. Iniciar sesión / 2. Cambiar servidor / 3. Salir* antes del login; el escritorio tiene el enlace **⚙ Cambiar servidor** debajo del botón *Ingresar*. Los dos muestran el servidor actual y su origen, piden la IP (por ejemplo `192.168.100.10`), la validan, prueban la conexión (`GET /api/coreBancario/cuentas`) y la guardan. Con solo la IP se usa el puerto `5000`. También aceptan `IP:puerto` o una URL completa (`http://192.168.100.10:5000`). La opción *Borrar IP guardada* vuelve a `servidor_ip.txt`.
 - **`CAMBIAR_IP_SERVIDOR.bat <IP o URL>` (opción `[8]`)** escribe los dos archivos de la tabla y ya no modifica archivos versionados. Con `localhost` borra el `.json` y el portal vuelve a `appsettings.json` (`http://localhost:5000`).
-- **Portal web:** reenvía `/api/coreBancario` y `/api/mashup` a la API (`RestServices:ProxyTarget`). Por eso una sola URL del portal o del túnel Cloudflare (opción `[7]`) sirve para la web, la app móvil y los clientes de otra laptop.
+- **Portal web:** reenvía `/api/coreBancario` y `/api/mashup` a la API (`RestServices:ProxyTarget`). Por eso, con la IP del equipo servidor, el portal sirve para la web, la app móvil y los clientes de otra laptop.
 - **App móvil:** el campo *Servidor* del login se guarda en el celular (`Preferences`) cuando el servidor responde, y se vuelve a cargar al abrir la app. Acepta `http://IP:5000`. Para mostrar los QR del MASHUP, la app cambia el puerto `5000` por `5250`, así que el portal web debe estar abierto en el equipo servidor.
 - En el celular por USB o Wi-Fi, `INICIAR_MOVIL.bat` y `CONECTAR_CELULAR_WIFI.bat` redirigen los puertos con `adb reverse`, así la app funciona con `http://localhost:5000`.
 
-## Trabajar en la misma red local (sin túnel)
+## Trabajar en la misma red local
 
 Cualquiera de las dos laptops puede ser el servidor. Las dos deben estar en la misma red Wi-Fi.
 
@@ -142,7 +141,7 @@ Errores: `400` regla de negocio, `403` acceso denegado, `404` no encontrado, `50
 
 - **Roles:** es **Administrador** quien tiene el permiso activo del módulo 2 ("Tablas"); es **Cliente** el usuario cuyo empleado tiene los mismos nombres que un registro de `Cliente`. Se usa la sesión del login existente.
 - **Estilos:** Tailwind (igual que el resto del portal) en lugar del Bootstrap de los ejemplos del taller.
-- **Cámara y geolocalización** requieren un contexto seguro: `http://localhost` o HTTPS (por ejemplo el túnel Cloudflare). Sin cámara se puede subir una foto del QR o pegar la URL; sin GPS existe el botón "Usar ubicación de prueba (ESPE Sangolquí)".
+- **Cámara y geolocalización** requieren un contexto seguro: `http://localhost` o HTTPS. Sin cámara se puede subir una foto del QR o pegar la URL; sin GPS existe el botón "Usar ubicación de prueba (ESPE Sangolquí)".
 - La URL del QR se arma con el host desde el que se abrió el portal: para pagar desde el celular, genere el QR entrando por la URL pública.
 - Variables de entorno: `EUREKABANK_AWS_CONNECTION_STRING` (servidor) y `EUREKABANK_API_URL` (portal → API).
 

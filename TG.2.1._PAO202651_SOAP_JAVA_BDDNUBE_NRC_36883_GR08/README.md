@@ -42,7 +42,6 @@ Si la operación no es válida (saldo insuficiente, cuenta inexistente o importe
 - Payara Server 7 en `C:\payara7`.
 - NetBeans: opcional, porque los scripts compilan con `javac` si falta el `.war` o el `.jar`.
 - Android SDK o Android Studio, solo para el cliente móvil.
-- `cloudflared`, opcional, solo para el túnel público.
 
 ## Configuración rápida de AWS RDS
 
@@ -63,12 +62,11 @@ Si la operación no es válida (saldo insuficiente, cuenta inexistente o importe
 
 - **Consola y escritorio:** leen la URL del servidor de `servidor_ip.txt` (por defecto `http://localhost:8080`). La variable de entorno `EUREKABANK_SOAP_URL` tiene prioridad.
 - **Cambiar de servidor:** `CAMBIAR_IP_SERVIDOR.bat <IP o URL>` (opción `[8]`) actualiza `servidor_ip.txt` el servidor por defecto de la app móvil y la IP guardada de este equipo.
-- **Cambiar servidor (red local, sin túnel):** la consola muestra *1. Iniciar sesión / 2. Cambiar servidor / 3. Salir* antes del login; el escritorio tiene el menú **Servidor → Cambiar servidor...** en la ventana de login, y el título muestra el servidor en uso. Muestran el servidor actual y su origen, piden la IP del equipo servidor (por ejemplo `192.168.100.10`), la validan, prueban la conexión y la guardan para la próxima vez. Con solo la IP se usa el puerto `8080`; también aceptan `IP:puerto` o una URL completa. *Borrar IP guardada* vuelve a la configuración del proyecto.
+- **Cambiar servidor (red local):** la consola muestra *1. Iniciar sesión / 2. Cambiar servidor / 3. Salir* antes del login; el escritorio tiene el menú **Servidor → Cambiar servidor...** en la ventana de login, y el título muestra el servidor en uso. Muestran el servidor actual y su origen, piden la IP del equipo servidor (por ejemplo `192.168.100.10`), la validan, prueban la conexión y la guardan para la próxima vez. Con solo la IP se usa el puerto `8080`; también aceptan `IP:puerto` o una URL completa. *Borrar IP guardada* vuelve a la configuración del proyecto.
 - **Dónde se guarda:** por usuario de Windows en `%APPDATA%\EurekaBankGR08\servidor_TG21_SOAP_JAVA.txt`, fuera del repositorio (cada laptop tiene la suya). La opción `[8]` (`CAMBIAR_IP_SERVIDOR.bat`) también lo escribe. Prioridad: variable de entorno `EUREKABANK_SOAP_URL` → IP guardada → configuración del proyecto → localhost.
 - **App móvil:** el servidor también se cambia desde el botón "Configurar Servidor" de la pantalla de inicio.
 - **Cliente web:** corre en el mismo Payara que el servicio y usa `localhost:8080` (parámetro `EUREKABANK_SOAP_URL` en `web.xml`). Desde otra laptop se abre `http://<IP>:8080/SoapClienteWeb/Login.jsp`.
 - **Otra laptop en la red local:** ejecuta `04. Servidor/DESBLOQUEAR_FIREWALL.bat` como administrador. Abre los puertos 8080 y 3306.
-- **Túnel Cloudflare:** opción `[7]`. Publica el puerto 8080, así una sola URL `https://….trycloudflare.com` sirve para la web, el WSDL, la app móvil y los clientes de otra laptop.
 - **Celular por USB o Wi-Fi:** `INICIAR_MOVIL.bat` y `CONECTAR_CELULAR_WIFI.bat` redirigen el puerto 8080 con `adb reverse`, así la app funciona con `127.0.0.1:8080`.
 
 ## Usuarios de prueba
@@ -92,7 +90,6 @@ Si la operación no es válida (saldo insuficiente, cuenta inexistente o importe
 | `[4]` | Cliente móvil |
 | `[5]` | Desbloquear el firewall |
 | `[6]` | Conectar el celular por Wi-Fi |
-| `[7]` | Túnel Cloudflare |
 | `[8]` | Cambiar la IP del servidor |
 | `[A]` | Configurar AWS RDS |
 
@@ -174,5 +171,5 @@ La app Android `SoapClienteMovil` consume el servicio `WSMashup` (`/WS_EurekaBan
 - **Modelo Java vs. .NET:** el servidor Java usa un **QR estático por establecimiento** y el cliente escribe el importe; no tiene solicitudes con vencimiento, ni cancelación, ni activar/desactivar establecimientos. La app refleja exactamente lo que ofrece el servidor y el cliente web Java (no se modificó el servidor).
 - **Dependencia nueva (`app/build.gradle`):** `com.journeyapps:zxing-android-embedded:4.3.0`.
 - **Permisos (`AndroidManifest.xml`):** se agregó `CAMERA` (cámara declarada como no obligatoria); la ubicación ya estaba declarada. También se declaran las actividades del paquete `ec.edu.monster.mashup` y la `CaptureActivity` del escáner.
-- **Conexión:** no cambia. El MASHUP usa el mismo host configurado en el login (`127.0.0.1:8080` con `adb reverse`, IP local o túnel Cloudflare); `INICIAR_MOVIL.bat` ya redirige el puerto 8080. El mapa, OSRM y Frankfurter necesitan internet en el celular.
+- **Conexión:** no cambia. El MASHUP usa el mismo host configurado en el login (`127.0.0.1:8080` con `adb reverse`, o IP de la red local); `INICIAR_MOVIL.bat` ya redirige el puerto 8080. El mapa, OSRM y Frankfurter necesitan internet en el celular.
 - **Código:** `ec/edu/monster/ws/MashupApiClient.java` (ksoap2; los SOAP Fault se muestran como mensaje) y el paquete `ec/edu/monster/mashup/` (pantallas). En `MainActivity.kt` solo se agregó la llamada `MashupMenu.agregar(...)`; login, movimientos, depósito, retiro y transferencia no cambiaron.

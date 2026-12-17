@@ -37,7 +37,7 @@ echo   OPCIONES DISPONIBLES:
 echo   [1] Instalar y ejecutar en el dispositivo conectado (installDebug)
 echo   [2] Compilar APK Debug (gradlew assembleDebug)
 echo   [3] Abrir proyecto en Android Studio
-echo   [4] Configurar IP del servidor (Wi-Fi LAN / tunel)
+echo   [4] Configurar IP del servidor (IP de la red local)
 echo   [5] Conectar celular 100%% inalambrico por Wi-Fi (sin cables)
 echo ============================================================================
 echo.

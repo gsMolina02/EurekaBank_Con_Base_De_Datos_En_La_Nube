@@ -14,9 +14,7 @@ $idx = $v.IndexOf("/WS_EurekaBank_SOAP")
 if ($idx -ge 0) { $v = $v.Substring(0, $idx) }
 $v = $v.TrimEnd('/')
 if ($v -notmatch '^https?://') {
-    if ($v -match 'trycloudflare\.com') {
-        $v = "https://$v"
-    } elseif ($v -match ':\d+$') {
+    if ($v -match ':\d+$') {
         $v = "http://$v"
     } else {
         $v = "http://${v}:8080"

@@ -56,7 +56,11 @@ echo.
 echo ============================================================================
 echo   - Base URI REST : http://localhost:5000/api/coreBancario
 echo   - Prueba        : http://localhost:5000/api/coreBancario/cuentas
-echo   - En la LAN     : http://^<IP-de-este-equipo^>:5000/api/coreBancario
+echo.
+echo   Desde otra laptop de la misma red local, use la IP de este equipo:
+powershell -NoProfile -Command "$v = @(Get-NetAdapter | Where-Object { $_.InterfaceDescription -match 'VirtualBox|Hyper-V|VMware|WSL|Loopback' } | ForEach-Object { $_.ifIndex }); Get-NetIPAddress -AddressFamily IPv4 | Where-Object { $_.AddressState -in 'Preferred','Deprecated' -and $_.IPAddress -notlike '127.*' -and $_.IPAddress -notlike '169.254.*' -and $_.InterfaceAlias -notlike 'vEthernet*' -and $v -notcontains $_.InterfaceIndex } | ForEach-Object { Write-Host ('   - IP ' + $_.IPAddress + '  ->  http://' + $_.IPAddress + ':5000/api/coreBancario  [' + $_.InterfaceAlias + ']') }"
+echo   En consola y escritorio: opcion "Cambiar servidor" y escribir esa IP. En el movil: http://IP:5000
+echo   Si no conecta, ejecute 04. Servidor\DESBLOQUEAR_FIREWALL.bat como administrador.
 echo   No cierres esta ventana mientras uses el sistema (Ctrl+C para detener).
 echo ============================================================================
 echo.

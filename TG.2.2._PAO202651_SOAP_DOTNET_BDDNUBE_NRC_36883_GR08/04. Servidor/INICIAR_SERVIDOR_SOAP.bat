@@ -56,5 +56,13 @@ echo       Ruta del Servicio: %PATH_SERVER%
 echo       Ejecutable: %IISEXPRESS%
 echo.
 
+echo.
+echo   Desde otra laptop de la misma red local, use la IP de este equipo:
+powershell -NoProfile -Command "$v = @(Get-NetAdapter | Where-Object { $_.InterfaceDescription -match 'VirtualBox|Hyper-V|VMware|WSL|Loopback' } | ForEach-Object { $_.ifIndex }); Get-NetIPAddress -AddressFamily IPv4 | Where-Object { $_.AddressState -in 'Preferred','Deprecated' -and $_.IPAddress -notlike '127.*' -and $_.IPAddress -notlike '169.254.*' -and $_.InterfaceAlias -notlike 'vEthernet*' -and $v -notcontains $_.InterfaceIndex } | ForEach-Object { Write-Host ('   - IP ' + $_.IPAddress + '  ->  http://' + $_.IPAddress + ':5150/Services/LoginService.svc  [' + $_.InterfaceAlias + ']') }"
+echo   En consola y escritorio: opcion "Cambiar servidor" y escribir esa IP ^(se usa el puerto 5150^).
+echo   IMPORTANTE: abra tambien el portal web ^(04. CLIWEB\INICIAR_WEB.bat^), que reenvia
+echo   /Services al servidor WCF; IIS Express solo atiende a este equipo ^(localhost:62278^).
+echo   Si no conecta, ejecute 04. Servidor\DESBLOQUEAR_FIREWALL.bat como administrador.
+echo.
 "%IISEXPRESS%" /path:"%PATH_SERVER%" /port:62278
 pause
