@@ -28,7 +28,7 @@ public class SoapApiClient {
     private static final int TIMEOUT_MS = 8000;
 
     /** Host activo (lo actualiza CONFIGURAR_IP_CLIENTES.ps1 y la pantalla "Configurar Servidor"). */
-    private static volatile String activeHost = "127.0.0.1:8080";
+    private static volatile String activeHost = "10.40.46.197:8080";
 
     /** Candidatos para conmutación automática si el host activo no responde. */
     private static final String[] CANDIDATES = {

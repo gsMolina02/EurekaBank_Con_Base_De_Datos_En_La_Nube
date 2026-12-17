@@ -1,6 +1,6 @@
 param(
     [Parameter(Mandatory=$false)]
-    [string]$NuevaIP = "192.168.100.15"
+    [string]$NuevaIP = "localhost"
 )
 
 $ErrorActionPreference = "SilentlyContinue"
@@ -11,16 +11,29 @@ $NuevaIP = $NuevaIP.Trim().Trim('"').Trim("'")
 $NuevaIP = $NuevaIP -replace '(?i)/services(/.*)?$', ''
 $NuevaIP = $NuevaIP.TrimEnd('/')
 
+if ($NuevaIP -eq "") { $NuevaIP = "localhost" }
+
+# IIS Express solo atiende peticiones dirigidas a localhost:62278 (con otra IP responde 400 Bad Request).
+# - IP de ESTE equipo (o localhost): los clientes de este equipo usan http://localhost:62278.
+# - IP de OTRO equipo: se usa el portal web de ese equipo (puerto 5150), que reenvia /Services al WCF.
+$IpsLocales = @(Get-NetIPAddress -AddressFamily IPv4 | ForEach-Object { $_.IPAddress })
+$SoloHost = ($NuevaIP -replace '^https?://', '') -replace ':\d+$', ''
+$EsEsteEquipo = ($SoloHost -eq "localhost") -or ($IpsLocales -contains $SoloHost)
+$IpRed = $null
+if ($EsEsteEquipo -and $SoloHost -ne "localhost" -and $SoloHost -ne "127.0.0.1") { $IpRed = $SoloHost }
+
 if ($NuevaIP -match "^https?://") {
     $TargetUrl = $NuevaIP
-    $CleanHost = $TargetUrl
-    $IsHttps = $TargetUrl.StartsWith("https://", [System.StringComparison]::OrdinalIgnoreCase)
+} elseif ($EsEsteEquipo) {
+    $TargetUrl = "http://localhost:62278"
+} elseif ($NuevaIP -match ":\d+$") {
+    $TargetUrl = "http://$NuevaIP"
 } else {
-    $HostPort = if ($NuevaIP -match ":") { $NuevaIP } else { "${NuevaIP}:62278" }
-    $TargetUrl = "http://${HostPort}"
-    $CleanHost = $HostPort
-    $IsHttps = $false
+    $TargetUrl = "http://${NuevaIP}:5150"
 }
+$IsHttps = $TargetUrl.StartsWith("https://", [System.StringComparison]::OrdinalIgnoreCase)
+# El celular no puede usar localhost: si el servidor es este equipo, usa su IP de red y el portal 5150.
+$MovilUrl = if ($IpRed) { "http://${IpRed}:5150" } else { $TargetUrl }
 
 $SecMode = if ($IsHttps) { "Transport" } else { "None" }
 
@@ -37,15 +50,7 @@ $utf8NoBom = New-Object System.Text.UTF8Encoding($false)
 # Servidor por usuario (%APPDATA%\EurekaBankGR08, fuera de git): la consola y el escritorio lo usan antes que
 # App.config; es el mismo archivo que escribe su opcion "Cambiar servidor". Con solo la IP se usa el portal
 # web del equipo servidor (puerto 5150), que reenvia /Services/* a IIS Express (solo atiende localhost:62278).
-if ($NuevaIP -match "^https?://") {
-    $UsuarioUrl = $TargetUrl
-} elseif ($NuevaIP -match ":\d+$") {
-    $UsuarioUrl = "http://$NuevaIP"
-} elseif ($NuevaIP -eq "localhost" -or $NuevaIP -eq "127.0.0.1") {
-    $UsuarioUrl = "http://${NuevaIP}:62278"
-} else {
-    $UsuarioUrl = "http://${NuevaIP}:5150"
-}
+$UsuarioUrl = $TargetUrl
 $UsuarioDir = Join-Path $env:APPDATA "EurekaBankGR08"
 New-Item -ItemType Directory -Force -Path $UsuarioDir | Out-Null
 [System.IO.File]::WriteAllText((Join-Path $UsuarioDir "servidor_TG22_SOAP_DOTNET.txt"), $UsuarioUrl, $utf8NoBom)
@@ -102,11 +107,13 @@ foreach ($cfg in $cliwebConfigs) {
 $climovFile = Join-Path $RootDir "04. CLIEMOV\CLIMOV_EurekaBank_SOAPDOTNET_GR08\CLIMOV_EurekaBank_SOAPDOTNET_GR08\Services\EurekaBankClient.cs"
 if (Test-Path $climovFile) {
     $c = [System.IO.File]::ReadAllText($climovFile, [System.Text.Encoding]::UTF8)
-    $c = $c -replace 'BaseUrl\s*\{\s*get;\s*set;\s*\}\s*=\s*"[^"]+";', ('BaseUrl { get; set; } = "' + $TargetUrl + '";')
+    $c = $c -replace 'BaseUrl\s*\{\s*get;\s*set;\s*\}\s*=\s*"[^"]+";', ('BaseUrl { get; set; } = "' + $MovilUrl + '";')
     [System.IO.File]::WriteAllText($climovFile, $c, $utf8NoBom)
     Write-Host "[OK] Actualizado CLIMOV: $climovFile" -ForegroundColor Green
 }
 
 Write-Host "======================================================================" -ForegroundColor Cyan
-Write-Host "  Todos los clientes SOAP .NET apuntan ahora a: $TargetUrl" -ForegroundColor Green
+Write-Host "  Consola, escritorio y portal web de este equipo -> $TargetUrl" -ForegroundColor Green
+Write-Host "  App movil -> $MovilUrl" -ForegroundColor Green
+if ($EsEsteEquipo) { Write-Host "  (Este equipo es el servidor: abra tambien 04. CLIWEB\INICIAR_WEB.bat para los demas)" -ForegroundColor Yellow }
 Write-Host "======================================================================" -ForegroundColor Cyan

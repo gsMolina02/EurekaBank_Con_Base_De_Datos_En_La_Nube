@@ -1,6 +1,6 @@
 param(
     [Parameter(Mandatory=$false)]
-    [string]$NuevaIP = "localhost"
+    [string]$NuevaIP = "10.40.46.197"
 )
 
 $ErrorActionPreference = "SilentlyContinue"
